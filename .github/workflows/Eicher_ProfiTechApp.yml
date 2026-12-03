@@ -13,58 +13,90 @@ permissions:
 
 jobs:
   build:
-    name: Build Android APK
+    name: Build Eicher ProfiTech Android APK
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Get source code
+      # STEP 1: Checkout source code
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      # 2. Configure Node.js
+      # STEP 2: Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
-      # 3. Configure Java
+      # STEP 3: Verify project structure
+      - name: Verify project files
+        shell: bash
+        run: |
+          set -e
+
+          echo "Checking Ionic project files..."
+
+          if [ ! -f package.json ]; then
+            echo "ERROR: package.json not found in repository root."
+            exit 1
+          fi
+
+          if [ ! -f package-lock.json ]; then
+            echo "ERROR: package-lock.json not found in repository root."
+            exit 1
+          fi
+
+          if [ ! -d android ]; then
+            echo "ERROR: Android folder not found."
+            exit 1
+          fi
+
+          if [ ! -f android/gradlew ]; then
+            echo "ERROR: Gradle wrapper not found."
+            exit 1
+          fi
+
+          echo "Project structure verified successfully."
+
+      # STEP 4: Setup Java JDK
       - name: Setup Java JDK
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
-      # 4. Configure Android SDK
+      # STEP 5: Setup Android SDK
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
+      # STEP 6: Install Android SDK packages
       - name: Install Android SDK packages
         run: |
           sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
-      # 5. Install dependencies
+      # STEP 7: Install npm dependencies
       - name: Install npm dependencies
         run: npm ci
 
-      # 6. Build Ionic application
+      # STEP 8: Build Ionic application
       - name: Build Ionic application
         run: npm run build
 
-      # 7. Sync Capacitor
+      # STEP 9: Synchronize Capacitor Android
       - name: Sync Capacitor Android
         run: npx cap sync android
 
-      # 8. Configure signing
+      # STEP 10: Configure Android signing
       - name: Configure Android signing
+        shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        shell: bash
         run: |
           set -euo pipefail
+
+          echo "Checking signing secrets..."
 
           test -n "$KEYSTORE_BASE64"
           test -n "$KEYSTORE_PASSWORD"
@@ -72,6 +104,8 @@ jobs:
           test -n "$KEY_PASSWORD"
 
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/eicher-release.jks"
+
+          test -s "$RUNNER_TEMP/eicher-release.jks"
 
           cat > android/local.properties <<EOF
           sdk.dir=$ANDROID_HOME
@@ -81,25 +115,33 @@ jobs:
           RELEASE_KEY_PASSWORD=$KEY_PASSWORD
           EOF
 
-      # 9. Build APKs
+          echo "Android signing configuration completed."
+
+      # STEP 11: Build Debug and Release APKs
       - name: Build Debug and Release APKs
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug assembleRelease
 
-      # 10. Upload Debug APK
+      # STEP 12: Upload Debug APK
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: Eicher-ProfiTech-Debug-APK
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+          retention-days: 14
 
-      # 11. Upload Release APK
+      # STEP 13: Upload Release APK
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
           name: Eicher-ProfiTech-Release-APK
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+          retention-days: 14
+
+      # STEP 14: Build completion
+      - name: Build completed
+        run: echo "Eicher ProfiTech APK build completed successfully."
