@@ -1,0 +1,187 @@
+:host {
+  --eicher-blue: #294785;
+  --eicher-red: #da291c;
+  --font-family: 'HermesFB', sans-serif;
+  --text-grey: #666;
+}
+
+ion-content {
+  --background: url("../../../assets/imgs/loginbg.png") no-repeat center 20% / contain #fff;
+}
+
+.otp-screen-wrapper {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100%;
+}
+
+.branding-container {
+  margin-top: 40px;
+  text-align: center;
+  width: 100%;
+
+  .eicher-brand-logo {
+    width: 75%;
+    max-width: 280px;
+    margin-bottom: 20px;
+  }
+
+  .profitech-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+
+    .profitech-icon {
+      width: 60px;
+      height: auto;
+    }
+
+    .profitech-name {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #000;
+    }
+  }
+}
+
+.otp-main-content {
+  width: 100%;
+  max-width: 320px;
+  margin-top: 30px;
+  text-align: left;
+
+  .otp-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: #000;
+  }
+
+  .otp-description {
+    font-size: 0.95rem;
+    color: var(--text-grey);
+    line-height: 1.4;
+    margin-bottom: 25px;
+
+    .masked-mobile {
+      font-weight: 600;
+    }
+  }
+}
+
+.otp-input-container {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+
+  .otp-digit-box {
+    width: 65px;
+    height: 65px;
+    border: 1.5px solid #ccc;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: 600;
+    background: transparent;
+    outline: none;
+    transition: border-color 0.2s;
+
+    &:focus {
+      border-color: var(--eicher-blue);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      background: #f5f5f5;
+    }
+  }
+}
+
+.otp-timer-row {
+  font-size: 0.95rem;
+  margin-bottom: 20px;
+
+  .timer-label {
+    color: var(--eicher-red);
+  }
+
+  .timer-countdown {
+    color: var(--eicher-red);
+    font-weight: 600;
+  }
+}
+
+.otp-actions-container {
+  margin-top: 10px;
+  width: 100%;
+
+  ion-button {
+    --border-radius: 12px;
+    height: 52px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+    text-transform: none;
+    --box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .resend-btn {
+    --background: var(--eicher-blue);
+    --color: #fff;
+    margin-bottom: 15px;
+  }
+
+  .confirm-btn {
+    --background: #d9d9d9;
+    --color: #333;
+    transition: all 0.3s ease;
+
+    &.btn-enabled {
+      --background: #00C853;
+      --color: #fff;
+      --box-shadow: 0 4px 12px rgba(0, 200, 83, 0.3);
+    }
+    
+    &.btn-disabled {
+      opacity: 0.8 !important;
+      --background: #e0e0e0;
+      --color: #666;
+    }
+  }
+}
+
+.bottom-notification-bar {
+  position: fixed;
+  bottom: 0px;
+  width: 100%;
+  background: #333;
+  color: #fff;
+  padding: 15px 20px;
+  z-index: 10;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+
+  .notification-text {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.4;
+
+    .masked-mobile-footer {
+      font-weight: 600;
+    }
+  }
+}
+
+/* Adjustments for better spacing on small screens */
+@media (max-height: 680px) {
+  .branding-container {
+    margin-top: 20px;
+    .eicher-brand-logo { width: 60%; }
+    .profitech-brand .profitech-icon { width: 45px; }
+  }
+  .otp-main-content { margin-top: 15px; }
+  .otp-digit-box { width: 55px; height: 55px; }
+}

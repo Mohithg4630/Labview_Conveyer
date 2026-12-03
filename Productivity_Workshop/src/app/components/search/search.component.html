@@ -1,0 +1,26 @@
+<div class="sticky-search-container">
+  <!-- Optional Segment Toggle -->
+  <ion-row *ngIf="showSegment" class="segment-container">
+    <ion-col size="12">
+      <ion-segment [(ngModel)]="segmentValue" (ionChange)="onSegmentChange($event)" color="danger">
+        <ion-segment-button *ngFor="let opt of segmentOptions" [value]="opt.value" 
+          [ngClass]="opt.value === 'Open' ? 'segment-btn-open' : 'segment-btn-closed'">
+          <ion-label>{{opt.label}}</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </ion-col>
+  </ion-row>
+
+  <!-- Search Input & Actions -->
+  <div class="search-wrapper">
+    <div class="search-col">
+      <ion-icon name="search-outline" class="search-icon"></ion-icon>
+      <ion-input type="text" [placeholder]="placeholder" [(ngModel)]="searchText"
+        (ionInput)="onInputChange()" (ionFocus)="onFocus()" (ionBlur)="onBlur()" (ionClear)="onClearClick()" class="search-input" [clearInput]="true"></ion-input>
+    </div>
+    <div class="header-actions">
+      <ion-icon *ngIf="showSort" name="swap-vertical-outline" (click)="onSortClick($event)" class="action-icon sort-icon"></ion-icon>
+      <ion-icon *ngIf="showStats" name="stats-chart-outline" (click)="onStatsClick($event)" class="action-icon stats-icon"></ion-icon>
+    </div>
+  </div>
+</div>

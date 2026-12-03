@@ -1,0 +1,329 @@
+.header-standard {
+  background: white;
+
+  .search-toolbar-div {
+    background: white;
+    padding: 0 10px;
+  }
+
+  .title-toolbar-div {
+    background: white;
+    border-bottom: 1px solid #f0f0f0;
+  }
+}
+
+.filter-chips-row {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 0 12px 8px 12px !important;
+  background: white;
+  width: 100%;
+}
+
+.filter-chips-col {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.DivFilterStatus {
+  display: inline-flex !important;
+  align-items: center !important;
+  width: auto !important;
+  max-width: fit-content !important;
+  white-space: nowrap !important;
+  padding: 2px 8px !important;
+  height: auto !important;
+  border-width: 1.5px !important;
+  border: 1px solid #ddd;
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+  font-size: 11px !important;
+  margin: 2px 0 !important;
+  background: #f8f9fa !important;
+  color: #333;
+}
+
+.chip-close {
+  margin-left: 6px;
+  font-weight: 800;
+  cursor: pointer;
+  font-size: 14px;
+  opacity: 0.6;
+  &:hover { opacity: 1; color: #dc3545; }
+}
+
+.common-page-container {
+  padding: 10px;
+  background-color: #f8f9fa;
+  min-height: 100%;
+}
+
+.list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.no-data {
+  text-align: center;
+  padding: 40px 20px;
+  img {
+    width: 150px;
+    margin-bottom: 16px;
+    opacity: 0.7;
+  }
+  p {
+    color: #666;
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+}
+
+.jc-card {
+  margin: 0;
+  padding: 6px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  background: white;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+  }
+
+  .card-status-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: #e0e0e0;
+    border-top-left-radius: 12px;
+    border-bottom-left-radius: 12px;
+  }
+
+  &.border-green .card-status-bar { background: #28a745; }
+  &.border-yellow .card-status-bar { background: #ffc107; }
+  &.border-red .card-status-bar { background: #dc3545; }
+
+  ion-card-header {
+    padding: 2px 16px;
+    border-bottom: 1px solid #f0f0f0;
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 2px;
+
+      .jc-info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        
+        .jc-prefix {
+          color: #808080;
+          font-size: 0.85rem;
+          font-weight: 500;
+        }
+
+        .order-vehicle {
+          font-weight: 700;
+          font-size: 14px;
+          color: #333;
+        }
+      }
+
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        .sync-icons {
+          display: flex;
+          gap: 6px;
+          .sync-icon {
+            width: 14px;
+            height: 14px;
+            object-fit: contain;
+          }
+        }
+
+        .lvl-badge-col {
+          display: flex;
+          align-items: center;
+          flex-shrink: 0;
+        }
+
+        .lvl-badge-relative {
+          font-size: 10px;
+          font-weight: 800;
+          border: 1.5px solid;
+          padding: 1px 6px;
+          border-radius: 4px;
+          background: white;
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+          text-transform: uppercase;
+          flex-shrink: 0;
+        }
+      }
+    }
+
+  }
+
+  .card-content {
+    padding: 10px 16px;
+
+    .customer-row-content {
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+
+      .customer-name-text {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #333;
+        text-transform: uppercase;
+      }
+
+      .kam-label {
+        font-size: 0.8rem;
+        color: #ffa500;
+        font-weight: 800;
+      }
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      row-gap: 6px;
+      column-gap: 12px;
+      margin-bottom: 4px;
+
+      .info-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        &.edd-item {
+          grid-column: span 2;
+        }
+
+        .label {
+          font-size: 0.8rem;
+          color: #808080;
+          font-weight: 500;
+          min-width: 35px;
+          white-space: nowrap;
+          display: flex;
+          align-items: center;
+          gap: 4px;
+
+          ion-icon {
+            font-size: 1rem;
+            color: #999;
+          }
+        }
+
+        .value {
+          font-size: 0.85rem;
+          font-weight: 500;
+          color: #333;
+
+          &.high-ageing {
+            color: #dc3545;
+            font-weight: 700;
+          }
+        }
+      }
+
+      .text-right {
+        justify-content: flex-end;
+      }
+
+      /* Responsiveness for small screens */
+      @media screen and (max-width: 360px) {
+        grid-template-columns: 1fr;
+        
+        .info-item {
+          &.edd-item {
+            grid-column: span 1;
+          }
+          
+          &.text-right {
+            justify-content: flex-start;
+          }
+        }
+      }
+    }
+
+    .pause-reason-row {
+      margin-top: 8px;
+    }
+
+    .status-details {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #ddd;
+      
+      .detail-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 4px;
+        font-size: 0.85rem;
+        
+        span:first-child { color: #666; }
+        span:last-child { font-weight: 500; color: #333; }
+      }
+    }
+  }
+
+  .card-actions {
+    padding-top: 6px;
+    background: #fff;
+    border-top: 1px solid #f0f0f0;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+
+    .action-btn {
+      --padding-start: 24px;
+      --padding-end: 24px;
+      --border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin: 0;
+      height: 36px;
+      text-transform: none;
+      
+      &.start-btn { 
+        --color: #28a745;
+        --border-color: #28a745;
+        --border-width: 1px;
+        --background: transparent;
+      }
+      &.pause-btn { 
+        --background: #dc3545;
+        --color: #fff;
+      }
+      &.complete-btn { 
+        --background: #294785;
+        --color: #fff;
+      }
+      &.view-btn { 
+        --color: #666;
+        --padding-start: 8px;
+        --padding-end: 8px;
+      }
+    }
+  }
+}
+

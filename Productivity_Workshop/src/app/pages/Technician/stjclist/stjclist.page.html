@@ -1,0 +1,152 @@
+<ion-header class="ion-no-border header-standard">
+  <page-header></page-header>
+
+  <div class="search-toolbar-div">
+    <app-search (searchTextChange)="SearchInputChange($event)" (sortClick)="SortClick()"
+      [placeholder]="'Search by Order, Vehicle, etc.'"></app-search>
+  </div>
+
+  <div class="title-toolbar-div">
+    <app-page-title [title]="currentStatusName" [count]="JCList.length" (filterClick)="FilterClick()"></app-page-title>
+
+    <!-- Active Filter Chips (Sticky) -->
+    <div class="filter-chips-row" *ngIf="FilterTypeList.some(SelectCheck)">
+      <div class="filter-chips-col">
+        <ng-container *ngFor="let ty of FilterTypeList">
+          <div [style.borderColor]="global.JobTypeColor(ty.name, ty.ColorName)" *ngIf="ty.isSelected"
+            class="DivFilterStatus filter-chip-status">
+            {{ty.name}}
+            <ion-icon name="close" class="chip-close" (click)="RemoveFilter(ty)"></ion-icon>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+  <div class="common-page-container">
+
+    <div class="list-container">
+      <div *ngIf="JCList.length === 0" class="no-data">
+        <p>No Job Cards Found</p>
+      </div>
+
+      <ion-card *ngFor="let item of JCList; let i = index" class="jc-card"
+        [ngClass]="{'border-red': item.AgeningSlab == 3, 'border-green': item.AgeningSlab == 1, 'border-yellow': item.AgeningSlab == 2}">
+
+        <div class="card-status-bar"></div>
+
+        <ion-card-header (click)="JCClick(item)">
+
+          <div class="header-row">
+            <div class="jc-info">
+              <span class="jc-prefix">JC</span>
+              <span class="order-vehicle">{{item.OrderNo}} | {{item.VehicleNo}}</span>
+            </div>
+            <div class="header-right">
+              <div class="sync-icons">
+                <img src="assets/imgs/exchange.png" *ngIf="item.IsRecursive" class="sync-icon">
+                <img src="assets/imgs/time.png" *ngIf="item.IsAppointmentDone" class="sync-icon">
+              </div>
+              <div class="lvl-badge-col" *ngIf="item.Jobtype">
+                <span class="lvl-badge-relative" 
+                  [style.borderColor]="global.JobTypeColor(item.Jobtype, item.ColorName)"
+                  [style.color]="global.JobTypeColor(item.Jobtype, item.ColorName)">
+                  {{global.JobTypeFormat(item.Jobtype)}}
+                </span>
+              </div>
+            </div>
+          </div>
+        </ion-card-header>
+
+        <div class="card-content" (click)="JCClick(item)">
+          <div class="customer-row-content">
+            <span class="customer-name-text">{{item.CustomerName}}</span>
+            <span class="kam-label" *ngIf="item.IsKAMCustomer">(<span>{{item.IsKAMCustomer}}</span>)</span>
+          </div>
+
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="label"><ion-icon name="person-outline"></ion-icon> SA</span>
+              <span class="value">{{item.ServiceAdvisor}}</span>
+            </div>
+            <div class="info-item text-right">
+              <span class="label"><ion-icon name="calendar-outline"></ion-icon> T1</span>
+              <span class="value">{{item.T1 | date:'dd MMM yyyy'}}</span>
+            </div>
+            <div class="info-item edd-item">
+              <span class="label"><ion-icon name="timer-outline"></ion-icon> EDD</span>
+              <span class="value">{{item.EDD | date:'dd MMM yyyy | hh:mm a'}}</span>
+            </div>
+
+          </div>
+
+          <div class="pause-reason-row" *ngIf="status === 'Paused' || item.PauseReason">
+            <div class="reason-box">
+              <span class="reason-label">Reason:</span> {{item.PauseReason}}
+            </div>
+          </div>
+
+          <div class="status-details" *ngIf="status === 'Completed' && itemDisplayStates[i]">
+            <div class="detail-row">
+              <span>Start Time:</span>
+              <span>{{item.StartDateTime | date:'dd MMM yyyy | hh:mm a'}}</span>
+            </div>
+            <div class="detail-row">
+              <span>End Time:</span>
+              <span>{{ (!item.EndDateTime || item.EndDateTime?.toString()?.includes('9999') ||
+                item.EndDateTime?.toString()?.includes('0001') || item.EndDateTime?.toString()?.includes('2000')) ?
+                (item.ModifiedDate || item.T2 | date:'dd MMM yyyy | hh:mm a') : (item.EndDateTime | date:'dd MMM yyyy |
+                hh:mm a') }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <ion-button *ngIf="status === 'YTS' || status === 'Paused'" fill="outline" class="action-btn start-btn"
+            (click)="StartClick(item); $event.stopPropagation()">
+            Start
+          </ion-button>
+
+          <ng-container *ngIf="status === 'WIP'">
+            <ion-button fill="solid" class="action-btn pause-btn" (click)="PauseClick(item); $event.stopPropagation()">
+              Pause
+            </ion-button>
+            <ion-button fill="solid" class="action-btn complete-btn"
+              (click)="CompleteClick(item); $event.stopPropagation()">
+              Complete
+            </ion-button>
+          </ng-container>
+
+          <ion-button *ngIf="status === 'Completed'" fill="clear" class="action-btn view-btn"
+            (click)="ViewToggle(i); $event.stopPropagation()">
+            <ion-icon [name]="itemDisplayStates[i] ? 'chevron-up-outline' : 'chevron-down-outline'"
+              slot="start"></ion-icon>
+            {{itemDisplayStates[i] ? 'Hide' : 'View'}} Details
+          </ion-button>
+        </div>
+      </ion-card>
+    </div>
+  </div>
+
+</ion-content>
+
+<app-common-filter [isOpen]="isResionForPauseOpen" [title]="'Select Pause Reason'" [filterList]="mappedPauseActivities"
+  [selectedFilterId]="selectedPauseActivity" [showOtherInput]="true" [(otherValue)]="PauseActivityResion"
+  [applyLabel]="'CONFIRM PAUSE'" [showReset]="false" (filterChange)="onPauseFilterChange($event)"
+  (close)="ClosePauseContainer()" (apply)="ConfirmResionForPause()">
+</app-common-filter>
+
+<!-- General Filter -->
+<app-common-filter [isOpen]="isFilterOpen" [title]="'Filter'" [sections]="filterSections" (close)="FilterClick()"
+  (apply)="FilterApplyClick($event)" (reset)="FilterResetClick()">
+</app-common-filter>
+
+<ion-footer>
+  <page-footer></page-footer>
+</ion-footer>

@@ -1,0 +1,119 @@
+<ion-header>
+  <page-header [isDashboard]="true"></page-header>
+
+  <app-page-title [filterLabel]="SelectedFilterName || 'Last 7 Days'" (filterClick)="FilterClick()">
+  </app-page-title>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Realization KPI Card -->
+  <div class="premium-kpi-card" (click)="RealizationClick()">
+    <div class="kpi-main-content">
+      <div class="kpi-icon-wrapper realization">
+        <img src="assets/imgs/Real.png">
+      </div>
+      <div class="kpi-info">
+        <span class="kpi-label">Realization</span>
+        <span class="kpi-value">{{DashboardCount.RealizationPerc}}%</span>
+      </div>
+      <div class="kpi-trend" *ngIf="DashboardCount.RealizationDiff != 0">
+        <span class="trend-wrapper" [style.color]="(DashboardCount.RealizationDiff < 0) ? '#dc3545' : '#28a745'">
+          <ion-icon [name]="(DashboardCount.RealizationDiff < 0) ? 'trending-down' : 'trending-up'"></ion-icon>
+          {{global.AbsoluteValue(DashboardCount.RealizationDiff)}}%
+        </span>
+      </div>
+    </div>
+    <div class="kpi-bottom-bar" 
+      [style.width]="(DashboardCount.RealizationPerc > 100 ? 100 : (DashboardCount.RealizationPerc || 0)) + '%'"
+      [style.background-color]="(DashboardCount.RealizationDiff < 0) ? '#dc3545' : '#28a745'">
+    </div>
+  </div>
+
+  <!-- Chart/No Data Card -->
+  <div class="Chart-Skeleton-Card">
+    <div *ngIf="!isHalfGraphDisplay">
+      <span class="no-data-text">No data is available</span>
+      <img src="assets/imgs/JcNonJcHours.png" style="width: 50%; margin-top: 15px;">
+    </div>
+    <div *ngIf="isHalfGraphDisplay" class="chart-container-inner">
+      <canvas #halfPieChart id="half-pie-chart"></canvas>
+      
+      <div class="chart-legend">
+        <div class="legend-item jc">
+          <span class="dot"></span>
+          <span class="label">JC Hours</span>
+        </div>
+        <div class="legend-item non-jc">
+          <span class="dot"></span>
+          <span class="label">Non-JC Hours</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Work Status Grid -->
+  <div class="Work-Status-Section">
+    <h6>Work Status</h6>
+    <div class="status-grid">
+      <div class="status-card yts" (click)="WorkStatusClick('YTS')">
+        <img class="status-icon" src="assets/imgs/YTSIcon.png">
+        <span class="status-count">{{DashboardCount.YTS}}</span>
+        <span class="status-label">Yet to Start</span>
+      </div>
+      <div class="status-card wip" (click)="WorkStatusClick('WIP')">
+        <img class="status-icon" src="assets/imgs/InProgressIcon.png">
+        <span class="status-count">{{DashboardCount.WIP}}</span>
+        <span class="status-label">In Progress</span>
+      </div>
+      <div class="status-card paused" (click)="WorkStatusClick('Paused')">
+        <img class="status-icon" src="assets/imgs/PauseIcon.png">
+        <span class="status-count">{{DashboardCount.Paused}}</span>
+        <span class="status-label">Paused</span>
+      </div>
+      <div class="status-card completed" (click)="WorkStatusClick('Completed')">
+        <img class="status-icon" src="assets/imgs/CompletedIcon.png">
+        <span class="status-count">{{DashboardCount.Completed}}</span>
+        <span class="status-label">Completed</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Activity Section -->
+  <div class="My-Activity-Section">
+    <div class="Section-Header">
+      <span class="SpnDashboardLable">My Activity</span>
+    </div>
+
+    <div class="activity-slider">
+      <div class="slides-container" (scroll)="onSlideScroll($event)">
+        <div class="slide-item">
+          <div id="linechart_div"></div>
+        </div>
+        <div class="slide-item">
+          <div id="columnchart_div"></div>
+        </div>
+      </div>
+
+      <div class="pagination-dots">
+        <span class="dot" [class.active]="activeSlide === 0"></span>
+        <span class="dot" [class.active]="activeSlide === 1"></span>
+      </div>
+    </div>
+
+    <div id="grid_container" class="week-grid"></div>
+  </div>
+</ion-content>
+
+<ion-footer>
+  <page-footer>
+  </page-footer>
+</ion-footer>
+
+<app-common-filter [isOpen]="global.iscardOpen" [sections]="filterSections" [showDateRange]="SelectedFilter == '6'"
+  [(dateFrom)]="SearchFromDate" [(dateTo)]="SearchToDate" (close)="FilterClick()" (apply)="FilterApplyClick($event)"
+  (reset)="FilterResetClick()">
+</app-common-filter>

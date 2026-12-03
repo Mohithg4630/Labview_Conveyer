@@ -1,0 +1,285 @@
+<ion-header class="ion-no-border">
+  <page-header [isDashboard]="true"></page-header>
+
+  <ion-toolbar class="search-toolbar-visible search-toolbar-cont ion-no-padding">
+    <div class="sticky-search-container">
+      <div class="search-wrapper ion-padding-horizontal">
+        <div class="search-col search-input-wrapper">
+          <ion-icon name="search-outline" class="search-icon search-icon-custom"></ion-icon>
+          <input type="text" placeholder="Search your Job Card, Vehicle, Technician..." class="search-input search-input-element"
+            [(ngModel)]="GlobalSearchText" (keyup)="ExecuteSearch()" (focus)="SearchFocus()" (blur)="SearchBlur()">
+        </div>
+        <div class="sort-col-btn sort-btn-custom" (mousedown)="SortSearchResults($event)">
+          <img src="assets/imgs/sort.png" class="sort-icon">
+        </div>
+      </div>
+
+      <!-- Popup moved inside sticky container for guaranteed horizontal alignment -->
+      <ion-card
+        *ngIf="IsSearchFocused && (SearchResults.length > 0 || (GlobalSearchText === '' && SearchHistory.length > 0))"
+        class="search-dropdown-card">
+        <ion-list class="search-list no-lines" lines="none">
+          <ion-list-header *ngIf="GlobalSearchText === ''" class="search-list-header list-header-custom">
+            Recent Searches
+          </ion-list-header>
+          <ion-item *ngFor="let res of (GlobalSearchText === '' ? SearchHistory : SearchResults)"
+            (mousedown)="RouteSearchResult(res)" class="search-item">
+
+            <div *ngIf="res.EntityType === 'JobCard'" class="search-item-box search-item-box-custom">
+              <span class="jc-title jc-title-custom">{{res.Title}}</span><span class="separator">|</span><span class="jc-subtitle jc-subtitle-custom">{{res.SubTitle}}</span>
+              <ion-icon name="open-outline" class="open-icon open-icon-custom"></ion-icon>
+            </div>
+
+            <div *ngIf="res.EntityType === 'Vehicle'" class="search-item-box search-item-box-custom">
+              <span class="entity-title entity-title-custom">{{res.Title}}</span>
+              <span class="vehicle-tag vehicle-tag-custom">VEHICLE <ion-icon name="open-outline"></ion-icon></span>
+            </div>
+
+            <div *ngIf="res.EntityType === 'Technician'" class="search-item-box search-item-box-custom">
+              <span class="entity-title entity-title-custom">{{res.Title}} | {{res.EntityID}}</span> <span class="separator">|</span>
+              <span class="tech-status tech-status-custom"
+                [ngStyle]="{'color': res.SubTitle === 'AVL' ? 'green' : (res.SubTitle === 'WIP' ? 'orange' : 'red')}">{{res.SubTitle}}</span>
+              <ion-icon name="open-outline" class="open-icon open-icon-custom"></ion-icon>
+            </div>
+
+          </ion-item>
+        </ion-list>
+      </ion-card>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="dashboard-content">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="dashboard-wrapper ion-padding">
+    
+    <!-- KPI Filter & Summary Section -->
+    <header class="dashboard-header ion-margin-bottom">
+      <div class="filter-strip" (click)="FilterClick()">
+        <div class="filter-info">
+          <span class="filter-tag">{{SelectedFilterName}}</span>
+        </div>
+        <ion-icon name="options-outline" class="filter-trigger"></ion-icon>
+      </div>
+    </header>
+
+    <!-- Utilization KPI Card -->
+    <div class="business-kpi-card" (click)="UtilizationClick($event)">
+      <ion-row class="ion-align-items-center">
+        <ion-col size="auto">
+          <div class="kpi-icon-box">
+            <img src="assets/imgs/Uti.png">
+          </div>
+        </ion-col>
+        <ion-col class="ion-padding-start">
+          <p class="kpi-label">Utilization</p>
+          <h2 class="kpi-value">{{DashboardDetails.UtilizationPerc}}%</h2>
+        </ion-col>
+        <ion-col size="auto" class="ion-text-end">
+          <div class="trend-indicator-inline">
+            <img src="assets/imgs/decrease.png" *ngIf="DashboardDetails.UtilizationDiff < 0" class="ImgRedArrow">
+            <img src="assets/imgs/increase.png" *ngIf="DashboardDetails.UtilizationDiff > 0" class="ImgGreenArrow">
+            <span *ngIf="DashboardDetails.UtilizationDiff != 0"
+              [style.color]="(DashboardDetails.UtilizationDiff < 0) ? 'red' : 'green'"
+              style="font-size: 13px; font-weight: 800;">
+              {{global.AbsoluteValue(DashboardDetails.UtilizationDiff)}}%
+            </span>
+          </div>
+        </ion-col>
+      </ion-row>
+      <div class="kpi-progress-bar">
+        <div class="progress-inner" [style.width]="(DashboardDetails.UtilizationPerc || 0) + '%'"></div>
+      </div>
+    </div>
+
+    <!-- Realization KPI Card -->
+    <div class="business-kpi-card" (click)="RealizationClick($event)">
+      <ion-row class="ion-align-items-center">
+        <ion-col size="auto">
+          <div class="kpi-icon-box realization-accent">
+            <img src="assets/imgs/Real.png">
+          </div>
+        </ion-col>
+        <ion-col class="ion-padding-start">
+          <p class="kpi-label">Realization</p>
+          <h2 class="kpi-value">{{DashboardDetails.RealizationPerc}}%</h2>
+        </ion-col>
+        <ion-col size="auto" class="ion-text-end">
+          <div class="trend-indicator-inline">
+            <img src="assets/imgs/decrease.png" *ngIf="DashboardDetails.RealizationDiff < 0" class="ImgRedArrow">
+            <img src="assets/imgs/increase.png" *ngIf="DashboardDetails.RealizationDiff > 0" class="ImgGreenArrow">
+            <span *ngIf="DashboardDetails.RealizationDiff != 0"
+              [style.color]="(DashboardDetails.RealizationDiff < 0) ? 'red' : 'green'"
+              style="font-size: 13px; font-weight: 800;">
+              {{global.AbsoluteValue(DashboardDetails.RealizationDiff)}}%
+            </span>
+          </div>
+        </ion-col>
+      </ion-row>
+      <div class="kpi-progress-bar">
+        <div class="progress-inner" [style.width]="(DashboardDetails.RealizationPerc || 0) + '%'"></div>
+      </div>
+    </div>
+
+    <!-- Productivity KPI Card (Manager only) -->
+    <div class="business-kpi-card" (click)="ProductivityClick($event)" *ngIf="global.IsManager">
+      <ion-row class="ion-align-items-center">
+        <ion-col size="auto">
+          <div class="kpi-icon-box productivity-accent">
+            <img src="assets/imgs/Prod.png">
+          </div>
+        </ion-col>
+        <ion-col class="ion-padding-start">
+          <p class="kpi-label">Productivity</p>
+          <h2 class="kpi-value">{{DashboardDetails.ProductivityPerc}}%</h2>
+        </ion-col>
+        <ion-col size="auto" class="ion-text-end">
+          <div class="trend-indicator-inline">
+            <img src="assets/imgs/decrease.png" *ngIf="DashboardDetails.ProductivityDiff < 0" class="ImgRedArrow">
+            <img src="assets/imgs/increase.png" *ngIf="DashboardDetails.ProductivityDiff > 0" class="ImgGreenArrow">
+            <span *ngIf="DashboardDetails.ProductivityDiff != 0"
+              [style.color]="(DashboardDetails.ProductivityDiff < 0) ? 'red' : 'green'"
+              style="font-size: 13px; font-weight: 800;">
+              {{global.AbsoluteValue(DashboardDetails.ProductivityDiff)}}%
+            </span>
+          </div>
+        </ion-col>
+      </ion-row>
+      <div class="kpi-progress-bar">
+        <div class="progress-inner" [style.width]="(DashboardDetails.ProductivityPerc || 0) + '%'"></div>
+      </div>
+    </div>
+
+    <!-- TECHNICIANS SECTION -->
+    <section class="dashboard-section ion-margin-top" *ngIf="!global.IsManager">
+      <header class="section-header">
+        <h3 class="section-title">Technicians <span class="highlight">{{DashboardDetails.TotalTechCount}}</span></h3>
+        <span class="meta-tag">TILL DATE</span>
+      </header>
+
+      <ion-grid class="ion-no-padding ion-margin-top">
+        <ion-row class="stat-row">
+          <ion-col size="3" class="ion-padding-tiny">
+            <div class="stat-grid-card avl-box" (click)="TechAVLClick()">
+              <span class="stat-label">AVL</span>
+              <span class="stat-count">{{DashboardDetails.TechAvl}}</span>
+            </div>
+          </ion-col>
+          <ion-col size="3" class="ion-padding-tiny">
+            <div class="stat-grid-card wip-box" (click)="TechWIPClick()">
+              <span class="stat-label">WIP</span>
+              <span class="stat-count">{{DashboardDetails.TechWIP}}</span>
+            </div>
+          </ion-col>
+          <ion-col size="3" class="ion-padding-tiny">
+            <div class="stat-grid-card yts-box" (click)="TechYTSClick()">
+              <span class="stat-label">YTS</span>
+              <span class="stat-count">{{DashboardDetails.TechYTS}}</span>
+            </div>
+          </ion-col>
+          <ion-col size="3" class="ion-padding-tiny">
+            <div class="stat-grid-card pause-box" (click)="TechPAUSEClick()">
+              <span class="stat-label">PAUSE</span>
+              <span class="stat-count">{{DashboardDetails.TechPAUSE}}</span>
+            </div>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </section>
+
+    <!-- JOB CARD STATUS SECTION -->
+    <section class="dashboard-section ion-margin-top">
+      <header class="section-header">
+        <h3 class="section-title">Job Card Status <span class="highlight">{{DashboardDetails.TotalJobs}}</span></h3>
+        <span class="meta-tag">TILL DATE</span>
+      </header>
+
+      <ion-grid class="ion-no-padding ion-margin-top">
+        <ion-row class="stat-row">
+          <ion-col size="6" class="ion-padding-tiny">
+            <div class="stat-grid-card detailed-stat" (click)="JcBtnClick('Pending')">
+              <img src="assets/imgs/Blink.gif" class="alert-blink" *ngIf="DashboardDetails.IsPFACntExceed">
+              <span class="stat-count">{{DashboardDetails.PFA}}</span>
+              <span class="stat-description">Pending for Allocation</span>
+            </div>
+          </ion-col>
+          <ion-col size="6" class="ion-padding-tiny">
+            <div class="stat-grid-card detailed-stat etd-accent" (click)="JcBtnClick('ETD')">
+              <img src="assets/imgs/Blink.gif" class="alert-blink" *ngIf="DashboardDetails.IsETDExcCntExceed">
+              <span class="stat-count">{{DashboardDetails.ETDExceeded}}</span>
+              <span class="stat-description">ETD Exceeded</span>
+            </div>
+          </ion-col>
+        </ion-row>
+
+        <ion-row class="stat-row ion-margin-top">
+          <ion-col size="4" class="ion-padding-tiny">
+            <div class="stat-grid-card yts-box" (click)="JcBtnClick('AllocatedYTS')">
+              <img src="assets/imgs/Blink.gif" class="alert-blink mini" *ngIf="DashboardDetails.IsAllocatedCntExceed">
+              <span class="stat-count">{{DashboardDetails.AllocatedYTS}}</span>
+              <span class="stat-label-mini">Allocated YTS</span>
+            </div>
+          </ion-col>
+          <ion-col size="4" class="ion-padding-tiny">
+            <div class="stat-grid-card wip-box" (click)="JcBtnClick('WIP')">
+              <span class="stat-count">{{DashboardDetails.WIP}}</span>
+              <span class="stat-label-mini">In Progress (WIP)</span>
+            </div>
+          </ion-col>
+          <ion-col size="4" class="ion-padding-tiny">
+            <div class="stat-grid-card pause-box" (click)="JcBtnClick('Hold')">
+              <img src="assets/imgs/Blink.gif" class="alert-blink mini" *ngIf="DashboardDetails.IsHoldCntExceed">
+              <span class="stat-count">{{DashboardDetails.OnHold}}</span>
+              <span class="stat-label-mini">On Hold</span>
+            </div>
+          </ion-col>
+        </ion-row>
+
+        <!-- Past 7 Days Metrics -->
+        <div class="metric-divider ion-margin-vertical">
+          <span class="divider-text">Metrics for Last 7 Days</span>
+        </div>
+
+        <ion-row class="stat-row">
+          <ion-col size="4" class="ion-padding-tiny">
+            <div class="stat-grid-card completed-box" (click)="JcBtnClick('Completed')">
+              <span class="stat-count">{{DashboardDetails.Completed}}</span>
+              <span class="stat-label-mini">Completed</span>
+            </div>
+          </ion-col>
+          <ion-col size="4" class="ion-padding-tiny">
+            <div class="stat-grid-card t5-pending-box" (click)="JcBtnClick('Completed T5 Pending')">
+              <span class="stat-count">{{DashboardDetails.CompletedT5Pend}}</span>
+              <span class="stat-label-mini">T5 Pending</span>
+            </div>
+          </ion-col>
+          <ion-col size="4" class="ion-padding-tiny">
+            <div class="stat-grid-card t5-done-box" (click)="JcBtnClick('Completed T5 Done')">
+              <span class="stat-count">{{DashboardDetails.CompletedT5Done}}</span>
+              <span class="stat-label-mini">T5 Done</span>
+            </div>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </section>
+  </div>
+</ion-content>
+
+<ion-footer>
+  <page-footer>
+  </page-footer>
+</ion-footer>
+
+<app-common-filter
+  [isOpen]="global.iscardOpen"
+  [sections]="filterSections"
+  [showDateRange]="SelectedFilter == '6'"
+  [(dateFrom)]="SearchFromDate"
+  [(dateTo)]="SearchToDate"
+  (close)="FilterClick()"
+  (apply)="FilterApplyClick($event)"
+  (reset)="FilterResetClick()">
+</app-common-filter>

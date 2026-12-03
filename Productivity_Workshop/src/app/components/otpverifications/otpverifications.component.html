@@ -1,0 +1,68 @@
+<ion-content class="ion-no-padding">
+  <div class="otp-screen-wrapper">
+    
+    <!-- Branding Section -->
+    <div class="branding-container">
+      <img src="assets/imgs/EicherLogo.png" class="eicher-brand-logo">
+      <div class="profitech-brand">
+        <img src="assets/imgs/Dashboard.png" class="profitech-icon">
+        <span class="profitech-name">Eicher ProfiTech</span>
+      </div>
+    </div>
+
+    <!-- OTP Content Section -->
+    <div class="otp-main-content">
+      <h2 class="otp-title">OTP Verification</h2>
+      <p class="otp-description">
+        An OTP has been sent to your registered mobile number<br>
+        <span class="masked-mobile">{{ '******' + this.global.UserDetails[0].Mobile.toString().slice(-4) }}</span>
+      </p>
+
+      <div class="otp-input-container">
+        <input type="tel" maxlength="1" class="otp-digit-box" [(ngModel)]="otp1" #otp1Input 
+               (keyup)="moveFocus(otp1, 'otp2Input')" [disabled]="isResendVisible" />
+        <input type="tel" maxlength="1" class="otp-digit-box" [(ngModel)]="otp2" #otp2Input 
+               (keyup)="moveFocus(otp2, 'otp3Input')" [disabled]="isResendVisible" />
+        <input type="tel" maxlength="1" class="otp-digit-box" [(ngModel)]="otp3" #otp3Input 
+               (keyup)="moveFocus(otp3, 'otp4Input')" [disabled]="isResendVisible" />
+        <input type="tel" maxlength="1" class="otp-digit-box" [(ngModel)]="otp4" #otp4Input 
+               (keyup)="moveFocus(otp4, null, true)" [disabled]="isResendVisible" />
+      </div>
+
+      <div *ngIf="resendAppearsec != 0" class="otp-timer-row">
+        <span class="timer-label">Time remaining: </span>
+        <span class="timer-countdown">{{ formattedTime }}</span>
+      </div>
+
+      <div class="otp-actions-container">
+        <!-- Resend OTP Button (Appears only when timer expires) -->
+        <ion-button 
+          expand="block" 
+          *ngIf="totalSeconds === 0 || resendAppearsec === 0" 
+          (click)="resendOtp()" 
+          class="resend-btn">
+          RESEND OTP
+        </ion-button>
+
+        <!-- Confirm OTP Button -->
+        <ion-button 
+          expand="block" 
+          [disabled]="!isOtpComplete()" 
+          (click)="submitOtp()" 
+          [ngClass]="{'btn-disabled': !isOtpComplete(), 'btn-enabled': isOtpComplete()}"
+          class="confirm-btn">
+          Confirm OTP
+        </ion-button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Sticky Notification Bar -->
+  <footer class="bottom-notification-bar">
+    <p class="notification-text">
+      OTP has been sent to your registered mobile number 
+      <span class="masked-mobile-footer">{{ '******' + this.global.UserDetails[0].Mobile.toString().slice(-4) }}</span>
+    </p>
+  </footer>
+</ion-content>

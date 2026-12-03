@@ -1,0 +1,70 @@
+<ion-header>
+  <page-header></page-header>
+</ion-header>
+
+<ion-content class="ion-padding dashboard-content">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="stats-container" *ngIf="IsDataAvailable">
+    <div class="title-header">
+      <span id="SpnStatistics">Analysis Dashboard</span>
+    </div>
+
+    <!-- JC Type Chart Card -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <ion-icon name="stats-chart-outline"></ion-icon>
+        <span class="chart-title">JC Type Performance</span>
+      </div>
+
+      <div class="summary-metrics">
+        <div class="metric-box">
+          <span class="metric-label">Avg Realization</span>
+          <span class="metric-value">{{AvgJCRealization}}%</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Top Performer</span>
+          <span class="metric-value">{{TopJCType}}</span>
+        </div>
+      </div>
+
+      <div class="chart-wrapper">
+        <div id="chart_jc"></div>
+      </div>
+    </div>
+
+    <!-- Model Type Chart Card -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <ion-icon name="bar-chart-outline"></ion-icon>
+        <span class="chart-title">Model Type Distribution</span>
+      </div>
+
+      <div class="summary-metrics">
+        <div class="metric-box">
+          <span class="metric-label">Avg Realization</span>
+          <span class="metric-value">{{AvgModelRealization}}%</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Efficiency Lead</span>
+          <span class="metric-value">{{TopModelType}}</span>
+        </div>
+      </div>
+
+      <div class="chart-wrapper">
+        <div id="chart_model"></div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!IsDataAvailable" class="no-data-view">
+    <ion-icon name="alert-circle-outline"></ion-icon>
+    <span class="no-data-text">No analytical data available for the selected range.</span>
+  </div>
+</ion-content>
+
+<ion-footer>
+  <page-footer></page-footer>
+</ion-footer>

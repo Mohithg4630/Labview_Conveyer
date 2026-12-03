@@ -1,0 +1,59 @@
+<ion-header>
+  <page-header></page-header>
+  <app-page-title
+    [filterLabel]="SelectedFilterName || 'Last 7 Days'"
+    (filterClick)="FilterClick()">
+  </app-page-title>
+</ion-header>
+
+<ion-content style="--background: #fbfaff;">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div style="padding: 10px;">
+
+    <div *ngIf="FinalCommunicationList && FinalCommunicationList.length > 0">
+      <div *ngFor="let item of FinalCommunicationList" (click)="OnClickOpenPDF(item)">
+        <ion-card style="border-radius: 12px; margin: 0 0 12px 0; border: 1px solid #eee; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
+          <ion-grid style="padding: 15px;">
+            <ion-row class="ion-align-items-center">
+              <ion-col size="2">
+                <img src="assets/imgs/pdf.png" style="width: 40px;" alt="PDF Icon">
+              </ion-col>
+              <ion-col size="10">
+                <div style="font-weight: 600; font-size: 15px; color: #333; line-height: 1.4;">{{item.Description}}</div>
+                <div style="display: flex; align-items: center; margin-top: 8px; color: #888; font-size: 12px;">
+                  <ion-icon name="calendar-outline" style="margin-right: 5px;"></ion-icon>
+                  <span>{{item.UploadedDate | date: 'dd MMM yyyy HH:mm'}}</span>
+                </div>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-card>
+      </div>
+    </div>
+
+    <!-- Fallback if no communication -->
+    <div *ngIf="FinalCommunicationList && FinalCommunicationList.length === 0" style="text-align: center; margin-top: 50px; padding: 20px;">
+      <ion-icon name="document-text-outline" style="font-size: 64px; color: #ddd;"></ion-icon>
+      <h3 style="color: #999; margin-top: 15px; font-weight: 500;">No communication messages found</h3>
+      <p style="color: #bbb; font-size: 14px;">Try changing the filter or refresh the page</p>
+    </div>
+  </div>
+</ion-content>
+
+<ion-footer>
+  <page-footer></page-footer>
+</ion-footer>
+
+<app-common-filter
+  [isOpen]="global.iscardOpen"
+  [sections]="filterSections"
+  [showDateRange]="SelectedFilter == '6'"
+  [(dateFrom)]="SearchFromDate"
+  [(dateTo)]="SearchToDate"
+  (close)="global.iscardOpen = false"
+  (apply)="FilterApplyClick($event)"
+  (reset)="FilterResetClick()">
+</app-common-filter>

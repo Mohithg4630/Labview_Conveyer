@@ -1,0 +1,21 @@
+<div class="page-title-container">
+  <div class="title-section">
+    <h1 *ngIf="title" class="page-title">
+      {{title}}
+      <span *ngIf="count !== undefined" class="title-count">{{count}}</span>
+      <ion-badge *ngIf="activeFilters" class="filter-summary-badge" (click)="onFilterClick()">
+        {{activeFilters}}
+        <ion-icon name="close-circle" class="badge-clear-icon" (click)="onClearFilter($event)"></ion-icon>
+      </ion-badge>
+    </h1>
+    <span *ngIf="filterLabel" class="filter-label" 
+      [ngClass]="{'no-pointer': !isFilterLabelClickable}"
+      (click)="isFilterLabelClickable ? onFilterClick() : null">{{filterLabel}}</span>
+  </div>
+  
+  <div class="filter-icon-section" *ngIf="showFilter" (click)="onFilterClick()">
+    <div class="filter-icon-wrapper">
+      <img src="assets/imgs/Filtered.png" alt="Filter" class="filter-icon">
+    </div>
+  </div>
+</div>

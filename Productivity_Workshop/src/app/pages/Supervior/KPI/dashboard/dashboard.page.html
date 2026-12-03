@@ -1,0 +1,243 @@
+<ion-header id="DivHeaderSup" class="ion-no-border">
+  <page-header [isDashboard]="true"></page-header>
+
+  <div class="search-main-container">
+    <app-search placeholder="Search your Job Card, Vehicle, Technician..." [(searchText)]="GlobalSearchText"
+      (searchTextChange)="ExecuteSearch()" (sortClick)="SortSearchResults($event)" (ionFocus)="SearchFocus()"
+      (ionBlur)="SearchBlur()" (onClear)="SearchClear()" [showSort]="true">
+    </app-search>
+
+    <!-- Search Results Dropdown -->
+    <ion-card
+      *ngIf="IsSearchFocused && (SearchResults.length > 0 || (GlobalSearchText === '' && SearchHistory.length > 0))"
+      class="search-dropdown-card">
+      <ion-list class="search-list no-lines">
+        <ion-list-header *ngIf="GlobalSearchText === ''" class="search-list-header">
+          Recent Searches
+        </ion-list-header>
+        <ion-item
+          *ngFor="let res of (GlobalSearchText === '' ? SearchHistory : SearchResults); trackBy: trackByEntityId"
+          (mousedown)="RouteSearchResult(res)" class="search-item">
+
+          <div *ngIf="res.EntityType === 'JobCard'" class="search-item-box">
+            <span class="jc-title">{{res.Title}}</span> | <span class="jc-subtitle">{{res.SubTitle}}</span>
+            <ion-icon name="open" class="open-icon"></ion-icon>
+          </div>
+
+          <div *ngIf="res.EntityType === 'Vehicle'" class="search-item-box">
+            <span class="entity-title">{{res.Title}}</span>
+            <span class="vehicle-tag text-muted">VEHICLE <ion-icon name="open"></ion-icon></span>
+          </div>
+
+          <div *ngIf="res.EntityType === 'Technician'" class="search-item-box">
+            <span class="entity-title">{{res.Title}} | {{res.EntityID}}</span> |
+            <span class="tech-status"
+              [ngStyle]="{'color': res.SubTitle === 'AVL' ? 'green' : (res.SubTitle === 'WIP' ? 'orange' : 'red')}">{{res.SubTitle}}</span>
+            <ion-icon name="open" class="open-icon"></ion-icon>
+          </div>
+
+        </ion-item>
+      </ion-list>
+    </ion-card>
+  </div>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Filter Section (Restored) -->
+  <div class="dashboard-main-wrapper">
+    <app-page-title [filterLabel]="SelectedFilterName || 'Last 7 Days'" [isFilterLabelClickable]="false"
+      (filterClick)="FilterClick()">
+    </app-page-title>
+
+  <!-- KPI Section (Each as separate cards) -->
+  <div class="KPI-Section">
+    <!-- Utilization Card -->
+    <div class="premium-kpi-card" (click)="UtilizationClick()">
+      <div class="kpi-main-content">
+        <div class="kpi-icon-wrapper utilization">
+          <img src="assets/imgs/Uti.png">
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Utilization</span>
+          <span class="kpi-value">{{DashboardDetails.UtilizationPerc}}%</span>
+        </div>
+        <div class="kpi-trend" *ngIf="DashboardDetails.UtilizationDiff != 0">
+          <span class="trend-wrapper" [style.color]="(DashboardDetails.UtilizationDiff < 0) ? '#dc3545' : '#28a745'">
+            <ion-icon [name]="(DashboardDetails.UtilizationDiff < 0) ? 'trending-down' : 'trending-up'"></ion-icon>
+            {{global.AbsoluteValue(DashboardDetails.UtilizationDiff)}}%
+          </span>
+        </div>
+      </div>
+      <div class="kpi-bottom-bar" 
+        [style.width]="(DashboardDetails.UtilizationPerc > 100 ? 100 : (DashboardDetails.UtilizationPerc || 0)) + '%'"
+        [style.background-color]="(DashboardDetails.UtilizationDiff < 0) ? '#dc3545' : '#28a745'">
+      </div>
+    </div>
+
+    <!-- Realization Card -->
+    <div class="premium-kpi-card" (click)="RealizationClick()">
+      <div class="kpi-main-content">
+        <div class="kpi-icon-wrapper realization">
+          <img src="assets/imgs/Real.png">
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Realization</span>
+          <span class="kpi-value">{{DashboardDetails.RealizationPerc}}%</span>
+        </div>
+        <div class="kpi-trend" *ngIf="DashboardDetails.RealizationDiff != 0">
+          <span class="trend-wrapper" [style.color]="(DashboardDetails.RealizationDiff < 0) ? '#dc3545' : '#28a745'">
+            <ion-icon [name]="(DashboardDetails.RealizationDiff < 0) ? 'trending-down' : 'trending-up'"></ion-icon>
+            {{global.AbsoluteValue(DashboardDetails.RealizationDiff)}}%
+          </span>
+        </div>
+      </div>
+      <div class="kpi-bottom-bar" 
+        [style.width]="(DashboardDetails.RealizationPerc > 100 ? 100 : (DashboardDetails.RealizationPerc || 0)) + '%'"
+        [style.background-color]="(DashboardDetails.RealizationDiff < 0) ? '#dc3545' : '#28a745'">
+      </div>
+    </div>
+
+    <!-- Productivity Card -->
+    <div class="premium-kpi-card" (click)="ProductivityClick()"
+      *ngIf="global.UserDetails[0]?.Designation !== 'Floor Supervisor'">
+      <div class="kpi-main-content">
+        <div class="kpi-icon-wrapper productivity">
+          <img src="assets/imgs/Prod.png">
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Productivity</span>
+          <span class="kpi-value">{{DashboardDetails.ProductivityPerc}}%</span>
+        </div>
+        <div class="kpi-trend" *ngIf="DashboardDetails.ProductivityDiff != 0">
+          <span class="trend-wrapper" [style.color]="(DashboardDetails.ProductivityDiff < 0) ? '#dc3545' : '#28a745'">
+            <ion-icon [name]="(DashboardDetails.ProductivityDiff < 0) ? 'trending-down' : 'trending-up'"></ion-icon>
+            {{global.AbsoluteValue(DashboardDetails.ProductivityDiff)}}%
+          </span>
+        </div>
+      </div>
+      <div class="kpi-bottom-bar" 
+        [style.width]="(DashboardDetails.ProductivityPerc > 100 ? 100 : (DashboardDetails.ProductivityPerc || 0)) + '%'"
+        [style.background-color]="(DashboardDetails.ProductivityDiff < 0) ? '#dc3545' : '#28a745'">
+      </div>
+    </div>
+  </div>
+
+  <div class="Tech-Summary-Section" *ngIf="global.UserDetails[0]?.Designation === 'Floor Supervisor'">
+    <div class="Section-Header">
+      <span class="SpnDashboardLable" (click)="TechnicianCountClick()">
+        Technician Dashboard <span class="text-eicher-blue">{{DashboardDetails.TotalTechCount}}</span>
+      </span>
+      <span class="SpnInfo">
+        <ion-icon name="information-circle"></ion-icon> Till Date
+      </span>
+    </div>
+
+    <div class="tech-grid">
+      <div class="tech-item bg-avl" (click)="TechAVLClick()">
+        <span class="tech-label">AVL</span>
+        <span class="tech-value">{{DashboardDetails.TechAvl}}</span>
+      </div>
+      <div class="tech-item bg-wip" (click)="TechWIPClick()">
+        <span class="tech-label">WIP</span>
+        <span class="tech-value">{{DashboardDetails.TechWIP}}</span>
+      </div>
+      <div class="tech-item bg-yts" (click)="TechYTSClick()">
+        <span class="tech-label">YTS</span>
+        <span class="tech-value">{{DashboardDetails.TechYTS}}</span>
+      </div>
+      <div class="tech-item bg-pause" (click)="TechPAUSEClick()">
+        <span class="tech-label">PAUSE</span>
+        <span class="tech-value">{{DashboardDetails.TechPAUSE}}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Job Card Status Section -->
+  <div class="Status-Section">
+    <div class="Status-Header">
+      <span class="SpnDashboardLable" (click)="OpenAllJobs()">
+        Job Card Status <span class="text-eicher-blue">{{DashboardDetails.TotalJobs}}</span>
+      </span>
+      <span class="SpnInfo">
+        <ion-icon name="information-circle"></ion-icon> Till Date
+      </span>
+    </div>
+
+    <div class="status-grid">
+      <!-- Row 1 -->
+      <div class="status-item col-span-6 bg-pending" (click)="JcBtnClick('Pending')">
+        <div class="dot-marker"></div>
+        <span class="ClsJcspan">{{DashboardDetails.PFA}}</span>
+        <span class="SpnJCStatusLable">Pending for Allocation</span>
+      </div>
+
+      <div class="status-item col-span-6 bg-etd" (click)="JcBtnClick('ETD')">
+        <div class="dot-marker"></div>
+        <span class="ClsJcspan">{{DashboardDetails.ETDExceeded}}</span>
+        <span class="SpnJCStatusLable">ETD Exceeded</span>
+      </div>
+
+      <!-- Row 2 -->
+      <div class="status-item col-span-4 bg-yts" (click)="JcBtnClick('AllocatedYTS')">
+        <div class="dot-marker"></div>
+        <span class="ClsJcspan">{{DashboardDetails.AllocatedYTS}}</span>
+        <span class="SpnJCStatusLable">Allocated YTS</span>
+      </div>
+
+      <div class="status-item col-span-4 bg-wip" (click)="JcBtnClick('WIP')">
+        <span class="ClsJcspan">{{DashboardDetails.WIP}}</span>
+        <span class="SpnJCStatusLable">Work in Progress</span>
+      </div>
+
+      <div class="status-item col-span-4 bg-hold" (click)="JcBtnClick('Hold')">
+        <div class="dot-marker"></div>
+        <span class="ClsJcspan">{{DashboardDetails.OnHold}}</span>
+        <span class="SpnJCStatusLable">On Hold</span>
+      </div>
+      <!-- Divider -->
+      <div class="divider-container">
+        <div class="divider-line"></div>
+        <div class="divider-text"><ion-icon name="information-circle"></ion-icon> Last 3 Months</div>
+      </div>
+      <!-- Row 3 -->
+      <div class="status-item col-span-6 bg-wfi" (click)="JcBtnClick('Completed')">
+        <span class="ClsJcspan">{{DashboardDetails.Completed}}</span>
+        <span class="SpnJCStatusLable">Pending WFI Confirmation</span>
+      </div>
+
+      <div class="status-item col-span-6 bg-t5-pend" (click)="JcBtnClick('Completed T5 Pending')">
+        <span class="ClsJcspan">{{DashboardDetails.CompletedT5Pend}}</span>
+        <span class="SpnJCStatusLable">T5 Pending</span>
+      </div>
+
+      <div class="status-item col-span-6 bg-t5-done" (click)="JcBtnClick('Completed T5 Done')">
+        <span class="ClsJcspan">{{DashboardDetails.CompletedT5Done}}</span>
+        <span class="SpnJCStatusLable">T5 Done</span>
+      </div>
+
+
+      <!-- Row 4 -->
+      <div class="status-item col-span-6 bg-rejected" (click)="JcBtnClick('Rejected')">
+        <span class="ClsJcspan">{{DashboardDetails.Rejected}}</span>
+        <span class="SpnJCStatusLable">Rejected</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</ion-content>
+
+<ion-footer>
+  <page-footer>
+  </page-footer>
+</ion-footer>
+
+<app-common-filter [isOpen]="isFilterOpen" [filterList]="global.FilterList" [selectedFilterId]="SelectedFilter"
+  [showDateRange]="SelectedFilter == '6'" [(dateFrom)]="SearchFromDate" [(dateTo)]="SearchToDate"
+  (filterChange)="FilterListClick($event)" (apply)="FilterApplyClick()" (reset)="FilterResetClick()"
+  (close)="isFilterOpen = false">
+</app-common-filter>

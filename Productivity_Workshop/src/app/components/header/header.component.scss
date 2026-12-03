@@ -1,0 +1,93 @@
+:host {
+  display: block;
+}
+
+ion-toolbar {
+  --background: #d32f2f;
+  --color: #ffffff;
+  /* Removed fixed height to let Ionic handle platform-specific safe areas */
+}
+
+#IconMenu {
+  width: 28px;
+}
+
+.ImgBackArrow {
+  width: 20px;
+}
+
+.dashboard-header-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 10px;
+}
+
+.SpnHeaderNote {
+  color: white;
+  font-size: 19px;
+  font-weight: 700;
+  display: block;
+  line-height: normal;
+}
+
+.SpnSubHeader {
+  color: white;
+  font-size: 13px;
+  opacity: 0.9;
+  display: block;
+}
+
+ion-title {
+  color: white;
+  font-size: 16px;
+  font-weight: 500;
+  --padding-start: 10px;
+}
+
+.notification-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  cursor: pointer;
+  height: 100%;
+}
+
+.notification-btn {
+  --padding-start: 0;
+  --padding-end: 0;
+  margin: 0;
+}
+
+.ImgBellIcon {
+  width: 20px;
+}
+
+.icon-badge-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.SpnHeaderBadge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #fff;
+  --background: #274a86;
+  font-size: 8px;
+  font-weight: 800;
+  padding: 0;
+  width: 16px;
+  height: 16px;
+  text-align: center;
+  z-index: 10;
+  pointer-events: none;
+}

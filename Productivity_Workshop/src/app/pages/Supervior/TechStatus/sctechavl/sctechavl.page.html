@@ -1,0 +1,52 @@
+<ion-header>
+  <page-header></page-header>
+  <app-search placeholder="Search by Job Card Number" [(searchText)]="SerachText"
+    (searchTextChange)="JCSearch($event)" (sortClick)="JCSortClick($event)">
+  </app-search>
+
+  <app-page-title title="Available" [count]="FinalAvlList.length" [showFilter]="false">
+  </app-page-title>
+</ion-header>
+
+<ion-content style="--background: #fbfaff;">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-grid style="padding: 10px;">
+    <!-- List -->
+    <ion-row class="tech-card-row">
+      <ion-card *ngFor="let pl of FinalAvlList; let i = index" class="tech-card avl-border">
+        <ion-grid class="tech-card-grid">
+          <ion-row class="ion-align-items-center card-header-row no-wrap" style="padding: 5px;">
+            <ion-col class="flex-grow-1 header-text-col">
+              <div class="tech-name">{{pl.EmployeeName}}</div>
+              <div class="tech-meta">
+                {{pl.JobRole}} | <span class="tech-code">{{pl.EmployeeCode}}</span>
+              </div>
+            </ion-col>
+            <ion-col size="auto" class="lvl-col flex-shrink-0">
+              <img src="assets/imgs/engineer.png" class="lvl-icon" alt="Level">
+              <span class="lvl-badge" *ngIf="pl.CompetencyLevel">{{pl.CompetencyLevel}}</span>
+            </ion-col>
+          </ion-row>
+
+          <ion-row class="time-row">
+            <ion-col size="12" class="ion-text-end">
+              <span class="time-label">Avl. from:</span>
+              <span class="time-value avl-bg">{{global.DisplayTimeFormate1(pl.AvailableFrom)}}</span>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card>
+    </ion-row>
+
+    <div *ngIf="FinalAvlList?.length === 0" class="no-data-container">
+      <span class="no-data-text">No available technicians found.</span>
+    </div>
+  </ion-grid>
+</ion-content>
+
+<ion-footer>
+  <page-footer></page-footer>
+</ion-footer>

@@ -1,0 +1,66 @@
+<ion-app>
+  <ion-menu contentId="main-content" id="MyMenu" menuId="MyMenu">
+    <ion-content style="--overflow: hidden;">
+      <img src="assets/imgs/loginbg.png" style="position: absolute;height:100%;width:100%;object-fit: cover;">
+      <div id="DivLoginBG">
+        <img src="assets/imgs/EicherLogo.png" id="ImgLoginLogo" />
+        <ion-grid style="background-color: #F2F2F2;position: relative;padding:10px;margin-top:20px;
+        width: 90%;border-radius: 10px;" *ngIf="global.UserDetails.length>0">
+          <ion-row>
+            <ion-col style="margin-top:-3vh">
+              <img [src]="global.UserDetails[0].ProfilePhotoPath || 'assets/imgs/profile.png'" 
+                style="width:12vw;height:12vw;border-radius: 100%;"
+                (error)="$event.target.src='assets/imgs/profile.png'"
+                *ngIf="global.UserDetails[0].ProfilePhotoPath!=null">
+            </ion-col>
+            <ion-col style="text-align: end;cursor: pointer;" (click)="ProfilePencilClick()">
+              <img src="assets/imgs/pencil.png">
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col style="padding: 0.5rem;font-weight: 600;">
+              {{global.UserDetails[0].Name}}
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col style="padding: 0.5rem;font-size: 12px;">
+              {{global.UserDetails[0].Designation}} | {{global.UserDetails[0].Code}}
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col style="padding: 0.5rem;font-size: 12px;">
+              Plant {{global.UserDetails[0].BranchCode}}
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </div>
+    </ion-content>
+    <ion-footer class="ion-no-border" style="background: white;">
+      <ion-grid style="padding: 10px;">
+        <ion-row style="margin-left: 15px;" (click)="LogoutClick()">
+          <ion-col size="auto">
+            <img src="assets/imgs/logout.png" style="height: 18px;width:18px; margin-top: 2px;">
+          </ion-col>
+          <ion-col>
+            <span style="font-weight: 600; font-size: 16px;">Logout</span>
+          </ion-col>
+        </ion-row>
+        <ion-row style="margin-left: 15px;">
+          <ion-col>
+            <sub style="color:#c3c3c3">Version {{global.AppVersion}} (Prod)</sub>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-footer>
+  </ion-menu>
+  <ion-router-outlet id="main-content"></ion-router-outlet>
+
+  <!-- Modern Loading Overlay with Centered Rotating Eicher Icon (Replaces Popup Loading) -->
+  <div class="global-loading-overlay" *ngIf="global.isLoading">
+    <div class="eicher-icon-center-loader">
+      <div class="eicher-icon-pulse-wrapper">
+        <img src="assets/imgs/Dashboard.png" class="eicher-rotating-icon" alt="Eicher Loading">
+      </div>
+    </div>
+  </div>
+</ion-app>

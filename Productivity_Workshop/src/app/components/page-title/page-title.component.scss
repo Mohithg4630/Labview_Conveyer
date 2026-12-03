@@ -1,0 +1,92 @@
+.page-title-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 4px 12px; // Reduced padding
+  background: white;
+
+  .title-section {
+    display: flex;
+    align-items: center;
+    gap: 8px; // Reduced gap
+
+    .page-title {
+      font-size: 15px; // Reduced font size
+      font-weight: bold;
+      color: #333;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+
+      .title-count {
+        color: #001868;
+        font-size: 15px;
+        font-weight: bold;
+      }
+
+      .filter-summary-badge {
+        --background: #f0f4ff;
+        --color: #294785;
+        font-size: 11px;
+        font-weight: 600;
+        border-radius: 4px;
+        padding: 4px 8px;
+        margin-left: 6px;
+        text-transform: capitalize;
+        max-width: 140px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid #d0daff;
+        cursor: pointer;
+
+        .badge-clear-icon {
+          font-size: 14px;
+          color: #777;
+          opacity: 0.8;
+          transition: opacity 0.2s;
+          
+          &:hover {
+            opacity: 1;
+            color: #d9534f; // Soft red on hover
+          }
+        }
+      }
+    }
+
+    .filter-label {
+      font-size: 12px;
+      color: #294785;
+      background: #f0f2f5;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+
+      &.no-pointer {
+        cursor: default !important;
+      }
+    }
+  }
+
+  .filter-icon-section {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+
+    .filter-icon-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .filter-icon {
+        height: 22px; // Slightly smaller
+        width: 22px;
+        object-fit: contain;
+      }
+    }
+  }
+}

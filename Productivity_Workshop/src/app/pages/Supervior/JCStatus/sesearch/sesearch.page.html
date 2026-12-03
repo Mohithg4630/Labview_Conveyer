@@ -1,0 +1,121 @@
+<ion-header class="ion-no-border modern-header">
+  <page-header></page-header>
+  <div class="search-toolbar-div">
+    <app-search placeholder="Search by Job Card Number" [(searchText)]="SearchText"
+      (searchTextChange)="SearchInputChange($event)" [showSort]="false">
+    </app-search>
+  </div>
+</ion-header>
+
+<ion-content>
+
+
+  <!-- List of Technicians Card -->
+  <ion-card class="premium-card">
+    <ion-row class="ion-align-items-center section-header">
+      <ion-col>
+        <div class="header-with-icon">
+          <ion-icon name="people-outline" class="header-icon"></ion-icon>
+          <span class="section-title">List of Technicians <span class="count-badge">({{FinalSEList.length}})</span></span>
+        </div>
+      </ion-col>
+    </ion-row>
+
+    <div class="card-content-area no-padding-top scrollable-list-container">
+      <div *ngFor="let se of FinalSEList" (click)="SEListClick(se)" class="tech-card-modern" 
+        [ngClass]="{ 
+          'avl-border': se.ColorStatus==0, 
+          'wip-border': se.ColorStatus==1, 
+          'pause-border': se.ColorStatus==2,
+          'selected-bg': se.IsSelected,
+          'disabled-tech': se.IsDisabled
+        }">
+        <ion-row class="ion-align-items-center">
+          <ion-col size="8">
+            <div class="tech-main-info">
+              <div class="tech-name-modern">
+                {{se.Name}} <span class="jc-count-badge" *ngIf="se.JCCount > 0">{{se.JCCount}}</span>
+              </div>
+              <div class="tech-meta-modern">{{se.Designation}} | {{se.Code}}</div>
+            </div>
+          </ion-col>
+          <ion-col size="2" class="ion-text-center">
+            <ion-checkbox [checked]="se.IsSelected" [disabled]="se.IsDisabled" mode="md" class="custom-checkbox"></ion-checkbox>
+          </ion-col>
+          <ion-col size="2" class="ion-text-right">
+            <div class="competency-pill-mini">
+              <img src="assets/imgs/engineer.png" class="comp-icon" alt="L">
+              {{se.CompetencyCode}}
+            </div>
+          </ion-col>
+        </ion-row>
+      </div>
+      
+      <div *ngIf="FinalSEList.length === 0" class="no-results">
+        No technicians found matching "{{SearchText}}"
+      </div>
+    </div>
+  </ion-card>
+
+  <!-- Selected Technician Card -->
+  <ion-card class="premium-card selected-card" *ngIf="GetTechnicianCount() > 0">
+    <ion-row class="ion-align-items-center section-header">
+      <ion-col>
+        <div class="header-with-icon">
+          <ion-icon name="checkmark-circle-outline" class="header-icon success-icon"></ion-icon>
+          <span class="section-title">Selected Technicians</span>
+        </div>
+      </ion-col>
+    </ion-row>
+
+    <div class="card-content-area no-padding-top selected-scrollable-container">
+      <div *ngFor="let se of FinalSEList">
+        <div class="tech-card-modern selected-item" *ngIf="se.IsSelected"
+          [ngClass]="{ 
+            'avl-border': se.ColorStatus==0, 
+            'wip-border': se.ColorStatus==1, 
+            'pause-border': se.ColorStatus==2
+          }">
+          <ion-row class="ion-align-items-center">
+            <ion-col [attr.size]="(se.LastActivity > 3 && global.SESearchPage != 'PFA' && global.SESearchPage != 'AllocatedYTS' && global.SESearchPage != 'CompletedT5Done') ? 6 : 8">
+              <div class="tech-main-info">
+                <div class="tech-name-modern">
+                  {{se.Name}} <span class="jc-count-badge" *ngIf="se.JCCount > 0">{{se.JCCount}}</span>
+                </div>
+                <div class="tech-meta-modern">{{se.Designation}} | {{se.Code}}</div>
+              </div>
+            </ion-col>
+            <ion-col size="2" class="ion-text-center" *ngIf="se.LastActivity > 3 && global.SESearchPage != 'PFA' && global.SESearchPage != 'AllocatedYTS' && global.SESearchPage != 'CompletedT5Done'">
+              <div class="realloc-container">
+                <span class="realloc-label">Realloc</span>
+                <ion-checkbox [(ngModel)]="se.IsReallocation" mode="md" class="mini-checkbox"></ion-checkbox>
+              </div>
+            </ion-col>
+            <ion-col size="2" class="ion-text-right">
+              <ion-button fill="clear" color="danger" (click)="SEDeleteClick(se)" class="delete-btn">
+                <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+              </ion-button>
+            </ion-col>
+            <ion-col size="2" class="ion-text-center">
+              <div class="competency-pill-mini">
+                <img src="assets/imgs/engineer.png" class="comp-icon" alt="L">
+                {{se.CompetencyCode}}
+              </div>
+            </ion-col>
+          </ion-row>
+        </div>
+      </div>
+    </div>
+  </ion-card>
+
+  <div class="save-actions">
+    <ion-button expand="block" (click)="SaveClick()" class="save-button">
+      <ion-icon name="save-outline" slot="start"></ion-icon>
+      SAVE ALLOCATIONS
+    </ion-button>
+  </div>
+</ion-content>
+
+<ion-footer>
+  <page-footer></page-footer>
+</ion-footer>

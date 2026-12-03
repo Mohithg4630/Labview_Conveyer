@@ -1,0 +1,36 @@
+<ion-toolbar color="danger" class="ion-no-border">
+  <ion-buttons slot="start">
+    <!-- Dashboard: menu toggle -->
+    <ion-menu-toggle *ngIf="isDashboard">
+      <ion-button fill="clear">
+        <img src="assets/imgs/menus.png" id="IconMenu" slot="icon-only">
+      </ion-button>
+    </ion-menu-toggle>
+    <!-- Inner page: back arrow -->
+    <ion-button *ngIf="!isDashboard && !hideBackButton" fill="clear" (click)="BackButtonClick()">
+      <img src="assets/imgs/BackArrow.png" class="ImgBackArrow" slot="icon-only">
+    </ion-button>
+  </ion-buttons>
+
+  <!-- Dashboard: Welcome + Designation -->
+  <div *ngIf="isDashboard" class="dashboard-header-content">
+    <div class="SpnHeaderNote">Welcome {{global.UserDetails[0].Name}}</div>
+    <div class="SpnSubHeader">{{global.UserDetails[0].Designation}}</div>
+  </div>
+
+  <!-- Inner page: Title from global -->
+  <ion-title *ngIf="!isDashboard">{{global.HeaderTitle}}</ion-title>
+
+  <ion-buttons slot="end" *ngIf="!hideNotification">
+    <div class="notification-container" (click)="NotificationClick()">
+      <div class="icon-badge-wrapper">
+        <ion-button fill="clear" class="notification-btn">
+          <img src="assets/imgs/BellIcon.png" class="ImgBellIcon" slot="icon-only" style="width: 20px;">
+        </ion-button>
+        <ion-badge color="primary" class="SpnHeaderBadge" *ngIf="global.RealTimeNotificationAlertCount >= 0">
+          {{global.RealTimeNotificationAlertCount}}
+        </ion-badge>
+      </div>
+    </div>
+  </ion-buttons>
+</ion-toolbar>

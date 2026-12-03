@@ -1,0 +1,175 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{global.HeaderTitle}}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-grid id="GrdActivity">
+    <div id="DivOrderDetails">
+      <ion-grid *ngIf="JCList && JCList.length > 0">
+        <!-- Row 1: Branch & Workshop -->
+        <ion-row>
+          <ion-col size="5">
+            <span class="SpnLable">Branch Code</span>
+            <span class="SpnLableValue">{{JCList[0].BranchCode}}</span>
+          </ion-col>
+          <ion-col size="1"></ion-col>
+          <ion-col size="6">
+            <span class="SpnLable">Workshop/Location Code</span>
+            <span class="SpnLableValue">{{JCList[0].WorkshopLocationCode}}</span>
+          </ion-col>
+        </ion-row>
+
+        <!-- Row 2: Order & Type -->
+        <ion-row>
+          <ion-col size="5">
+            <span class="SpnLable">Order</span>
+            <span class="SpnLableValue">{{JCList[0].Order}}</span>
+          </ion-col>
+          <ion-col size="1"></ion-col>
+          <ion-col size="6">
+            <span class="SpnLable">Order Type</span>
+            <span class="SpnLableValue">{{JCList[0].OrderType}}</span>
+          </ion-col>
+        </ion-row>
+
+        <!-- Row 3: Date & Status -->
+        <ion-row>
+          <ion-col size="5">
+            <span class="SpnLable">Document Date</span>
+            <span class="SpnLableValue">{{JCList[0].DocumentDate | date:"dd-MMM-yyyy"}}</span>
+          </ion-col>
+          <ion-col size="1"></ion-col>
+          <ion-col size="6">
+            <span class="SpnLable">JC Status</span>
+            <span class="SpnLableValue">{{JCList[0].StatusName || JCList[0].Status}}</span>
+          </ion-col>
+        </ion-row>
+
+        <!-- Full Width: Last Start Datetime -->
+        <ion-row>
+          <ion-col size="12">
+            <span class="SpnLable">Last Start Datetime</span>
+            <span class="SpnLableValue">{{JCList[0].JobCardProgressResumeDatetime | date:"dd-MMM-yyyy | hh:mm a"}}</span>
+          </ion-col>
+        </ion-row>
+
+        <!-- Premium Date-Time Picker Section -->
+        <ion-row class="ion-align-items-start" style="margin-top: 24px;">
+          <ion-col size="12" style="padding-bottom: 0;">
+            <span class="SpnLable" style="color: var(--eicher-blue, #294785); font-weight: 800;">Set Pause/Stop Datetime</span>
+          </ion-col>
+          <ion-col size="12" style="padding-top: 8px;">
+            <div class="datetime-trigger" id="open-datetime-modal">
+              <div class="datetime-icon-wrapper">
+                <ion-icon name="calendar-outline"></ion-icon>
+              </div>
+              <div class="datetime-info">
+                <span class="datetime-display">{{ PausDatetime | date:"dd MMM yyyy, hh:mm a" }}</span>
+                <span class="datetime-hint">Tap to change date or time</span>
+              </div>
+              <ion-icon name="chevron-forward-outline" class="chevron-icon"></ion-icon>
+            </div>
+
+            <ion-modal #datetimeModal trigger="open-datetime-modal" [initialBreakpoint]="0.85" [breakpoints]="[0, 0.75, 0.9, 1]" handleBehavior="cycle" class="premium-datetime-modal">
+              <ng-template>
+                <ion-header class="ion-no-border">
+                  <ion-toolbar>
+                    <ion-buttons slot="start">
+                      <ion-button (click)="setToday()" style="font-weight: 700; color: var(--eicher-blue, #294785);">TODAY</ion-button>
+                    </ion-buttons>
+                    <ion-title>Select Date & Time</ion-title>
+                    <ion-buttons slot="end">
+                      <ion-button (click)="datetimeModal.dismiss()" style="font-weight: 700; color: #e33239;">DONE</ion-button>
+                    </ion-buttons>
+                  </ion-toolbar>
+                </ion-header>
+                <ion-content>
+                  <div class="modal-datetime-container">
+                    <div class="datetime-combined-card">
+                      <ion-datetime id="datetime" [(ngModel)]="PausDatetime" (ionChange)="onDateTimeChange()"
+                        presentation="date" [min]="minDatetime" [max]="maxDatetime" class="premium-calendar">
+                      </ion-datetime>
+
+                      <!-- Custom Hybrid Time Picker -->
+                      <div class="custom-time-picker">
+                        <div class="time-picker-header">SELECT TIME</div>
+                        <div class="time-picker-grid">
+                          
+                          <!-- Hours Column -->
+                          <div class="time-col">
+                            <ion-button fill="solid" (click)="adjustHours(1)" class="arrow-btn up">
+                              <ion-icon name="chevron-up-outline"></ion-icon>
+                            </ion-button>
+                            <div class="time-box">
+                              <ion-input type="number" [value]="tempHH" (ionInput)="onHoursInput($event)" (ionBlur)="onHoursBlur($event)" class="wheel-input" inputmode="numeric" max="12" min="1"></ion-input>
+                            </div>
+                            <ion-button fill="solid" (click)="adjustHours(-1)" class="arrow-btn down">
+                              <ion-icon name="chevron-down-outline"></ion-icon>
+                            </ion-button>
+                            <span class="time-label">HH</span>
+                          </div>
+
+                          <div class="time-divider">:</div>
+
+                          <!-- Minutes Column -->
+                          <div class="time-col">
+                            <ion-button fill="solid" (click)="adjustMinutes(1)" class="arrow-btn up">
+                              <ion-icon name="chevron-up-outline"></ion-icon>
+                            </ion-button>
+                            <div class="time-box">
+                              <ion-input type="number" [value]="tempMM" (ionInput)="onMinutesInput($event)" (ionBlur)="onMinutesBlur($event)" class="wheel-input" inputmode="numeric" max="59" min="0"></ion-input>
+                            </div>
+                            <ion-button fill="solid" (click)="adjustMinutes(-1)" class="arrow-btn down">
+                              <ion-icon name="chevron-down-outline"></ion-icon>
+                            </ion-button>
+                            <span class="time-label">MM</span>
+                          </div>
+
+                          <!-- AM/PM Column -->
+                          <div class="time-col ampm-col">
+                            <ion-button fill="solid" (click)="toggleAmPm()" class="arrow-btn up">
+                              <ion-icon name="chevron-up-outline"></ion-icon>
+                            </ion-button>
+                            <div class="time-box ampm-box" (click)="toggleAmPm()">
+                              <div class="ampm-text">{{ tempAmPm }}</div>
+                            </div>
+                            <ion-button fill="solid" (click)="toggleAmPm()" class="arrow-btn down">
+                              <ion-icon name="chevron-down-outline"></ion-icon>
+                            </ion-button>
+                            <span class="time-label">AM/PM</span>
+                          </div>
+
+                        </div>
+                        <div class="time-picker-hint">Tap numbers to type • Arrows to step</div>
+                      </div>
+                    </div>
+                  </div>
+                </ion-content>
+              </ng-template>
+            </ion-modal>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+
+      <!-- Action Buttons Grid -->
+      <ion-grid style="margin-top: 28px; padding: 0;">
+        <ion-row class="ion-justify-content-center">
+          <ion-col size="6">
+            <ion-button (click)="PauseClick(JCList[0])" class="BtnPause">PAUSE</ion-button>
+          </ion-col>
+          <ion-col size="6">
+            <ion-button (click)="CompleteClick(JCList[0])" class="BtnComplete">COMPLETE</ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </div>
+  </ion-grid>
+
+  <app-common-filter [isOpen]="isResionForPauseOpen" [title]="'Select Pause Reason'" [filterList]="mappedPauseActivities"
+    [selectedFilterId]="selectedPauseActivity" [showOtherInput]="true" [(otherValue)]="PauseActivityResion"
+    [applyLabel]="'CONFIRM PAUSE'" [showReset]="false" (filterChange)="onPauseFilterChange($event)"
+    (close)="ClosePauseContainer()" (apply)="ConfirmResionForPause()">
+  </app-common-filter>
+</ion-content>

@@ -1,0 +1,334 @@
+:host {
+  --eicher-red: #da251c;
+  --eicher-dark-blue: #001868;
+  --card-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: white;
+  overflow: hidden;
+
+  ion-content {
+    --background: #f8f9fa;
+    --padding-top: 0;
+    --padding-bottom: 0;
+    --padding-start: 0;
+    --padding-end: 0;
+    flex: 1;
+    overflow: hidden;
+  }
+}
+
+#DivHeaderTech {
+  --background: var(--eicher-red);
+  --color: white;
+  height: 60px;
+  
+  .toolbar-background {
+    background-image: url("../../../../assets/imgs/HeaderBG.png") !important;
+    background-size: cover !important;
+    opacity: 0.15;
+  }
+
+  #IconMenu {
+    width: 28px;
+    cursor: pointer;
+  }
+
+  .SpnHeaderNote {
+    font-size: 18px;
+    font-weight: 800;
+    color: white;
+    display: block;
+  }
+
+  .SpnSubHeader {
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.9);
+    display: block;
+  }
+
+  .ImgBellIcon {
+    width: 24px;
+  }
+
+  .SpnHeaderBadge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: var(--eicher-dark-blue);
+    color: white;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-weight: 800;
+  }
+}
+
+
+.premium-kpi-card {
+  background: white;
+  border-radius: 12px;
+  margin: 1.5vh 4vw;
+  padding: 0.5vh 4vw;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #f0f2f5;
+
+  .kpi-main-content {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 5px;
+  }
+
+  .kpi-icon-wrapper {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    &.realization { background: #fff4e6; }
+    &.utilization { background: #ebfbee; }
+    &.productivity { background: #e7f5ff; }
+
+    img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+  }
+
+  .kpi-info {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    .kpi-label {
+      font-size: 16px;
+      color: #6b7280;
+      font-weight: 500;
+    }
+
+    .kpi-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--eicher-dark-blue);
+    }
+  }
+
+  .kpi-trend {
+    .trend-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 15px;
+      font-weight: 700;
+
+      ion-icon {
+        font-size: 16px;
+      }
+    }
+  }
+
+  .kpi-bottom-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 4px;
+    border-radius: 0 2px 2px 0;
+    transition: width 1s ease-in-out;
+  }
+}
+
+.Chart-Skeleton-Card {
+  background: white;
+  border-radius: 12px;
+  margin: 0 4vw 1.2vh;
+  padding: 1.5vh;
+  text-align: center;
+  box-shadow: var(--card-shadow);
+  border: 1px solid #f0f2f5;
+
+  .no-data-text {
+    display: block;
+    font-style: italic;
+    color: #888;
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 1vh;
+  }
+
+  .chart-legend {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 5px;
+    padding-bottom: 2px;
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      
+      .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      
+      .label {
+        font-size: 13px;
+        font-weight: 700;
+        color: #666;
+      }
+
+      &.jc .dot { background-color: #94d82d; }
+      &.non-jc .dot { background-color: #ff7e81; }
+    }
+  }
+}
+
+.Work-Status-Section {
+  margin: 0 4vw 1.2vh;
+  h6 { font-weight: 800; font-size: 16px; margin-bottom: 1vh; color: #212529; }
+}
+
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.status-card {
+  padding: 1.5vh;
+  border-radius: 10px;
+  position: relative;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 10vh;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  cursor: pointer;
+
+  .status-icon {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 2.2vh;
+    height: 2.2vh;
+  }
+
+  .status-count {
+    font-size: 3.5vh;
+    font-weight: 800;
+    color: var(--eicher-dark-blue);
+    display: block;
+  }
+
+  .status-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #495057;
+    margin-top: 4px;
+  }
+
+  &.yts { background: #feeeb3; }
+  &.wip { background: #b3e8fd; }
+  &.paused { background: #fcb4b4; }
+  &.completed { background: #dff2cb; }
+}
+
+.My-Activity-Section {
+  margin: 1.5vh 4vw;
+  background: #fbf9ff; // Light lavender/blue background as in mockup
+  border-radius: 16px;
+  padding: 1.5vh 2vw;
+  box-shadow: var(--card-shadow);
+  border: 1px solid #f0f2f5;
+
+  .SpnDashboardLable {
+    font-weight: 800;
+    font-size: 18px;
+    margin-bottom: 1.5vh;
+    display: block;
+    color: #212529;
+    padding-left: 2vw;
+  }
+
+  .activity-slider {
+    position: relative;
+    width: 100%;
+    
+    .slides-container {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none; // Hide scrollbar for Firefox
+      &::-webkit-scrollbar { display: none; } // Hide scrollbar for Chrome/Safari
+      
+      .slide-item {
+        flex: 0 0 100%;
+        scroll-snap-align: start;
+        min-height: 25vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+
+    .pagination-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 5px;
+      margin-bottom: 1vh;
+      
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #dee2e6;
+        transition: all 0.3s ease;
+        
+        &.active {
+          background: var(--eicher-red);
+          width: 14px;
+          border-radius: 3px;
+        }
+      }
+    }
+  }
+
+  .week-grid {
+    padding: 0;
+    margin-top: 1vh;
+    
+    .LineRow {
+       display: flex;
+       justify-content: space-between;
+       margin-bottom: 8px;
+    }
+    
+    .LineCol {
+      font-size: 13px;
+      color: #333;
+      font-weight: 500;
+      
+      .week-label {
+        font-weight: 800;
+        color: black;
+        margin-right: 5px;
+      }
+    }
+  }
+}

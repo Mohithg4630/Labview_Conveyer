@@ -1,0 +1,193 @@
+<ion-header>
+  <page-header></page-header>
+  <app-search 
+    placeholder="Search"
+    [(searchText)]="SrchText"
+    (searchTextChange)="SearchInputChange($event)"
+    (sortClick)="SortClick()">
+  </app-search>
+
+  <div class="title-toolbar-fixed">
+    <app-page-title
+      [filterLabel]="SelectedFilterName"
+      (filterClick)="FilterClick()">
+    </app-page-title>
+  </div>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-grid style="padding: 10px; padding-top: 5px;">
+
+    <!-- Premium Summary Card -->
+    <div class="premium-summary-card">
+      <div class="kpi-header">
+        <div class="kpi-label-group">
+          <span class="kpi-main-label">Realization</span>
+          <span class="kpi-main-value">{{RealizationData?.RealizationPerc}}%</span>
+        </div>
+        
+        <div class="trend-badge" *ngIf="RealizationData?.RealizationDiff != 0"
+          [ngClass]="(RealizationData?.RealizationDiff < 0) ? 'down' : 'up'">
+          <img [src]="(RealizationData?.RealizationDiff < 0) ? 'assets/imgs/decrease.png' : 'assets/imgs/increase.png'" class="trend-arrow">
+          <span>{{global.AbsoluteValue(RealizationData?.RealizationDiff)}}%</span>
+        </div>
+      </div>
+
+      <!-- Subtle Progress Bar -->
+      <div class="progress-container">
+        <div class="progress-fill" [style.width]="(RealizationData?.RealizationPerc > 100 ? 100 : (RealizationData?.RealizationPerc || 0)) + '%'"></div>
+      </div>
+
+      <!-- Metric Grid -->
+      <div class="metric-grid">
+        <div class="metric-box">
+          <span class="metric-label">YTD</span>
+          <span class="metric-value">{{RealizationData?.YTD}}%</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">LM</span>
+          <span class="metric-value">{{RealizationData?.LM}}%</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">MTD</span>
+          <span class="metric-value">{{RealizationData?.MTD}}%</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">7D</span>
+          <span class="metric-value">{{RealizationData?.Last7Days}}%</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">LD</span>
+          <span class="metric-value">{{RealizationData?.LastDay}}%</span>
+        </div>
+      </div>
+
+      <!-- Summary Counters (Integrated) -->
+      <div class="summary-counters">
+        <div class="counter-item">
+          <span class="counter-value">{{RealizationData?.InvoicedJCS}}</span>
+          <span class="counter-label">Invoiced JCs</span>
+        </div>
+        <div class="counter-item">
+          <span class="counter-value">{{global.DisplayTimeFormate(RealizationData?.BilledHours)}}</span>
+          <span class="counter-label">Billed Hrs</span>
+        </div>
+        <div class="counter-item">
+          <span class="counter-value">{{global.DisplayTimeFormate(RealizationData?.WorkedHours)}}</span>
+          <span class="counter-label">Worked Hrs</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modern Filter Section -->
+    <div class="filter-section">
+      <div class="scroll-wrapper">
+        <div class="filter-chip-item" (click)="filterByPercentage('ALL')"
+          [ngClass]="{'active-chip': activeFilter.includes('ALL')}">
+          <div class="chip-count">{{ totalCount }}</div>
+          <span class="chip-label" style="background: #a8a6a6;">ALL</span>
+        </div>
+
+        <div class="filter-chip-item" (click)="filterByPercentage('0-25')"
+          [ngClass]="{'active-chip': activeFilter.includes('0-25')}">
+          <div class="chip-count">{{RealizationData?.Lessthan25 || 0}}</div>
+          <span class="chip-label" style="background: #dc3545;">0-25%</span>
+        </div>
+
+        <div class="filter-chip-item" (click)="filterByPercentage('26-50')"
+          [ngClass]="{'active-chip': activeFilter.includes('26-50')}">
+          <div class="chip-count">{{RealizationData?.Between26to50 || 0}}</div>
+          <span class="chip-label" style="background: #ffc107; color: #333;">26-50%</span>
+        </div>
+
+        <div class="filter-chip-item" (click)="filterByPercentage('51-75')"
+          [ngClass]="{'active-chip': activeFilter.includes('51-75')}">
+          <div class="chip-count">{{RealizationData?.Between51to75 || 0}}</div>
+          <span class="chip-label" style="background: #f8f900; color: #333;">51-75%</span>
+        </div>
+
+        <div class="filter-chip-item" (click)="filterByPercentage('76-100')"
+          [ngClass]="{'active-chip': activeFilter.includes('76-100')}">
+          <div class="chip-count">{{RealizationData?.Between76to100 || 0}}</div>
+          <span class="chip-label" style="background: #46c646;">76-100%</span>
+        </div>
+
+        <div class="filter-chip-item" (click)="filterByPercentage('>100')"
+          [ngClass]="{'active-chip': activeFilter.includes('>100')}">
+          <div class="chip-count">{{RealizationData?.Morethan100 || 0}}</div>
+          <span class="chip-label" style="background: #2e8b57;">>100%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-divider-line"></div>
+
+    <ion-row *ngIf="filteredJobCards?.length === 0" style="margin-top: 10px;">
+      <ion-col>
+        <span class="SpnNoData">No records for the selected filter range</span>
+      </ion-col>
+    </ion-row>
+
+    <ion-row class="tech-card-row">
+      <ion-card *ngFor="let jc of filteredJobCards; let i = index" 
+        [ngClass]="getKpiColorClass(jc.RealizationPerc)" class="tech-card">
+        <ion-grid class="tech-card-grid">
+          <ion-row class="card-header-row ion-align-items-center no-wrap">
+            <ion-col class="flex-grow-1 header-text-col">
+              <div class="tech-name">
+                <span class="jc-label">JC</span> {{jc.OrderNo}} | 
+                <span class="text-title-blue">{{jc.RealizationPercVal}}</span>
+              </div>
+            </ion-col>
+            <ion-col size="auto" class="ion-text-end flex-shrink-0">
+               <div class="flex-center" *ngIf="jc.RealizationDiff != undefined">
+                <img src="assets/imgs/decrease.png" *ngIf="jc.RealizationDiff < 0" class="trend-arrow">
+                <img src="assets/imgs/increase.png" *ngIf="jc.RealizationDiff > 0" class="trend-arrow">
+                <span *ngIf="jc.RealizationDiff != 0" [ngClass]="(jc.RealizationDiff < 0) ? 'trend-text-red' : 'trend-text-green'">
+                  {{global.AbsoluteValue(jc.RealizationDiff)}}%
+                </span>
+                <div class="lvl-col" *ngIf="jc.CompetencyLevel">
+                  <img src="assets/imgs/engineer.png" class="lvl-icon" alt="Level">
+                  <span class="lvl-badge">{{jc.CompetencyLevel}}</span>
+                </div>
+              </div>
+              <div class="job-type-badge" *ngIf="jc.Jobtype" [style.borderColor]="jc.JobColor || '#333'" [style.color]="jc.JobColor || '#333'">
+                {{global.JobTypeFormat(jc.Jobtype)}}
+              </div>
+            </ion-col>
+          </ion-row>
+
+          <ion-row class="customer-side-row">
+            <ion-col size="6" class="ion-text-start border-col">
+              <span class="time-label display-block">Billed Hrs</span>
+              <span class="time-value-bold">{{jc.BilledHoursVal}}</span>
+            </ion-col>
+            <ion-col size="6" class="ion-text-end">
+              <span class="time-label display-block">Worked Hrs</span>
+              <span class="time-value-bold">{{jc.WorkedHoursVal}}</span>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card>
+    </ion-row>
+  </ion-grid>
+</ion-content>
+
+<ion-footer>
+  <page-footer></page-footer>
+</ion-footer>
+
+<app-common-filter
+  [isOpen]="global.iscardOpen"
+  [sections]="filterSections"
+  [showDateRange]="SelectedFilter == '6'"
+  [(dateFrom)]="SearchFromDate"
+  [(dateTo)]="SearchToDate"
+  (close)="FilterClick()"
+  (apply)="FilterApplyClick($event)"
+  (reset)="FilterResetClick()">
+</app-common-filter>

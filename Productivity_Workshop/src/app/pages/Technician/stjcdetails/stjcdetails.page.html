@@ -1,0 +1,212 @@
+<ion-header>
+  <page-header></page-header>
+</ion-header>
+
+<ion-content>
+  <ion-grid style="padding: 10px;">
+    <!-- Order Details Card -->
+    <ion-card class="premium-card order-details-card">
+      <ion-grid>
+        <ion-row class="ion-align-items-center section-header">
+          <ion-col size="8">
+            <div class="header-with-icon">
+              <ion-icon name="clipboard-outline" class="header-icon"></ion-icon>
+              <span class="section-title">Order Details</span>
+            </div>
+          </ion-col>
+          <ion-col size="4" class="ion-text-right">
+            <span class="lvl-badge-relative" 
+              [style.borderColor]="global.JobTypeColor(JobDetails?.JCType, JobDetails?.ColorName)"
+              [style.color]="global.JobTypeColor(JobDetails?.JCType, JobDetails?.ColorName)"
+              *ngIf="JobDetails?.JCType">
+              {{global.JobTypeFormat(JobDetails?.JCType || " ")}}
+            </span>
+          </ion-col>
+        </ion-row>
+
+        <div class="card-content-area">
+          <!-- Time Section -->
+          <ion-row class="data-grid-row">
+            <ion-col size="6" class="data-item">
+              <div class="label-with-icon">
+                <ion-icon name="time-outline"></ion-icon>
+                <span class="label-text">T0</span>
+              </div>
+              <div class="value-text">{{JobDetails?.T0 | date:'dd MMM yyyy, hh:mm a'}}</div>
+            </ion-col>
+            <ion-col size="6" class="data-item ion-text-right">
+              <div class="label-with-icon flex-end">
+                <span class="label-text">T1</span>
+                <ion-icon name="calendar-outline"></ion-icon>
+              </div>
+              <div class="value-text">{{JobDetails?.T1 | date:'dd MMM yyyy'}}</div>
+            </ion-col>
+          </ion-row>
+
+          <ion-row class="data-grid-row">
+            <ion-col size="12" class="data-item">
+              <div class="label-with-icon">
+                <ion-icon name="timer-outline"></ion-icon>
+                <span class="label-text">T2</span>
+              </div>
+              <div class="value-text">{{JobDetails?.T2 | date:'dd MMM yyyy, hh:mm a'}}</div>
+            </ion-col>
+          </ion-row>
+
+          <div class="divider-light"></div>
+
+          <!-- Vehicle Section -->
+          <ion-row class="data-grid-row ion-align-items-center">
+            <ion-col size="6" class="data-item">
+              <div class="vehicle-plate">{{JobDetails?.LicensePlateNumber}}</div>
+            </ion-col>
+            <ion-col size="6" class="data-item ion-text-right">
+              <div class="vehicle-model">
+                <ion-icon name="car-outline" class="margin-right-4"></ion-icon>
+                {{JobDetails?.VehicleModel}}
+              </div>
+            </ion-col>
+          </ion-row>
+
+          <ion-row class="data-grid-row">
+            <ion-col>
+              <div class="label-with-icon">
+                <ion-icon name="speedometer-outline"></ion-icon>
+                <span class="label-text">Odometer:</span>
+                <span class="value-text-inline">{{global.OdoMeterFormat(JobDetails?.KMPerHour)}}</span>
+              </div>
+            </ion-col>
+          </ion-row>
+
+          <div class="divider-light"></div>
+
+          <!-- Delivery/Target Section -->
+          <ion-row class="data-grid-row">
+            <ion-col size="6" class="data-item">
+              <div class="label-with-icon">
+                <ion-icon name="calendar-clear-outline"></ion-icon>
+                <span class="label-text">EDD</span>
+              </div>
+              <div class="value-text-highlight" style="margin-bottom: 6px;">
+                {{JobDetails?.ExpectedDeliveryDate | date:'dd MMM yyyy'}}
+              </div>
+              <div class="label-with-icon">
+                <ion-icon name="time-outline"></ion-icon>
+                <span class="label-text">ETD</span>
+              </div>
+              <div class="value-text-highlight">
+                {{JobDetails?.ExpectedDeliveryTime | date:'HH:mm:ss'}} hrs
+              </div>
+            </ion-col>
+            <ion-col size="6" class="data-item ion-text-right">
+              <div class="label-with-icon flex-end">
+                <span class="label-text">Target</span>
+                <ion-icon name="flag-outline"></ion-icon>
+              </div>
+              <div class="value-text-highlight flex-end" style="margin-bottom: 6px;">
+                {{global.DisplayTimeFormate(JobDetails?.TargetTime)}} hrs
+              </div>
+              <div class="label-with-icon flex-end">
+                <span class="label-text">Actual</span>
+                <ion-icon name="checkmark-circle-outline"></ion-icon>
+              </div>
+              <div class="value-text-highlight flex-end">
+                {{global.DisplayTimeFormate(JobDetails?.ActualTime)}} hrs
+              </div>
+            </ion-col>
+          </ion-row>
+
+          <div class="divider-light"></div>
+
+          <!-- SA Section -->
+          <ion-row class="data-grid-row">
+            <ion-col>
+              <div class="label-with-icon sa-info">
+                <ion-icon name="person-circle-outline"></ion-icon>
+                <span class="label-text">Service Adviser:</span>
+                <span class="value-text-bold">{{JobDetails?.ServiceAdviser}}</span>
+              </div>
+            </ion-col>
+          </ion-row>
+        </div>
+      </ion-grid>
+    </ion-card>
+
+    <!-- Job Details Card -->
+    <ion-card class="premium-card job-details-card">
+      <ion-grid>
+        <ion-row class="ion-align-items-center section-header">
+          <ion-col>
+            <div class="header-with-icon">
+              <ion-icon name="list-outline" class="header-icon"></ion-icon>
+              <span class="section-title">Job Details <span class="count-badge">({{JobsList?.length}})</span></span>
+            </div>
+          </ion-col>
+        </ion-row>
+
+        <div class="card-content-area no-padding-top">
+          <div class="job-list-scrollable" [style.max-height]="(JobsList?.length || 0) > 4 ? '260px' : 'none'">
+            <div *ngFor="let j of JobsList; let last = last" class="job-item-modern" [class.no-border]="last">
+              <div class="job-item-flex">
+                <div class="job-icon-col">
+                  <ion-icon name="construct-outline" class="job-type-icon"></ion-icon>
+                </div>
+                <div class="job-content-col">
+                  <div class="job-type-name" *ngIf="j.JCType_Name">{{j.JCType_Name}}</div>
+                  <div class="job-desc-modern" *ngIf="j.JobDescription != ''">{{j.JobDescription}}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ion-grid>
+    </ion-card>
+
+    <!-- Technician Details Card -->
+    <ion-card class="premium-card tech-details-card">
+      <ion-grid>
+        <ion-row class="ion-align-items-center section-header">
+          <ion-col>
+            <div class="header-with-icon">
+              <ion-icon name="people-outline" class="header-icon"></ion-icon>
+              <span class="section-title">Technician Details <span
+                  class="count-badge">({{SelectedSEList?.length}})</span></span>
+            </div>
+          </ion-col>
+        </ion-row>
+
+        <div class="card-content-area">
+          <div *ngFor="let t of SelectedSEList" class="tech-item-modern">
+            <ion-row class="ion-align-items-center">
+              <ion-col size="8">
+                <div class="tech-info-flex">
+                  <div class="tech-icon-wrapper">
+                    <img src="assets/imgs/engineer.png" class="tech-status-img" alt="Engineer">
+                  </div>
+                  <div class="tech-main-info">
+                    <div class="tech-name-modern">{{t.Name}}</div>
+                    <div class="tech-code-modern">
+                      {{t.EmployeeCode}}
+                    </div>
+                  </div>
+                </div>
+              </ion-col>
+              <ion-col size="4" class="ion-text-right">
+                <div class="tech-performance">
+                  <div class="competency-pill" title="Competency">
+                    <img src="assets/imgs/engineer.png" class="comp-icon" alt="L">
+                    {{t.CompetencyCode}}
+                  </div>
+                </div>
+              </ion-col>
+            </ion-row>
+          </div>
+        </div>
+      </ion-grid>
+    </ion-card>
+  </ion-grid>
+</ion-content>
+
+<ion-footer>
+  <page-footer></page-footer>
+</ion-footer>

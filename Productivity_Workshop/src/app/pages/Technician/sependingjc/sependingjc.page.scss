@@ -1,0 +1,457 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+ion-header {
+  ion-toolbar {
+    --background: transparent;
+    --color: #ffffff;
+    --border-style: none;
+    box-shadow: 0 4px 15px rgba(227, 50, 57, 0.4);
+    background: linear-gradient(to right, #e33239, #c82c32) !important;
+
+    &::part(background) {
+      background: linear-gradient(to right, #e33239, #c82c32) !important;
+      opacity: 1 !important;
+    }
+
+    ion-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff !important;
+      letter-spacing: -0.3px;
+      text-align: center;
+      --color: #ffffff !important;
+    }
+  }
+}
+
+ion-content {
+  --background: #fbfaff;
+  --padding-top: 10px;
+}
+
+#GrdActivity {
+  padding: 16px 12px;
+}
+
+#DivOrderDetails {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 24px 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  margin-bottom: 20px;
+
+  ion-row {
+    margin-top: 0 !important;
+    margin-bottom: 16px;
+    align-items: flex-start;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .SpnLable {
+    font-size: 11px;
+    font-weight: 700;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .SpnColon {
+    display: none;
+  }
+
+  .SpnLableValue {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1a1a1a;
+    display: block;
+    line-height: 1.3;
+  }
+
+  // Value highlight for Eicher theme
+  ion-col[size="6"], ion-col[size="12"] {
+    .SpnLableValue {
+      color: var(--eicher-blue, #294785);
+    }
+  }
+}
+
+// Premium Date-Time Trigger Part
+.datetime-trigger {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(41, 71, 133, 0.1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+  transition: all 0.2s ease;
+  cursor: pointer;
+
+  &:active {
+    transform: scale(0.98);
+    background: #f8f9fc;
+    border-color: var(--eicher-blue, #294785);
+  }
+
+  .datetime-icon-wrapper {
+    background: rgba(41, 71, 133, 0.08);
+    color: var(--eicher-blue, #294785);
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 14px;
+
+    ion-icon {
+      font-size: 22px;
+    }
+  }
+
+  .datetime-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+
+    .datetime-display {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--eicher-blue, #294785);
+      margin-bottom: 2px;
+    }
+
+    .datetime-hint {
+      font-size: 11px;
+      font-weight: 600;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+  }
+
+  .chevron-icon {
+    font-size: 20px;
+    color: #cbd5e1;
+  }
+}
+
+// Bottom Sheet Modal Styling
+.premium-datetime-modal {
+  --border-radius: 30px 30px 0 0;
+  --box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.1);
+
+  ion-header {
+    background: #ffffff;
+    border-radius: 30px 30px 0 0;
+
+    ion-toolbar {
+      --background: #ffffff;
+      --color: var(--eicher-blue, #294785);
+      --border-width: 0;
+      padding: 12px 16px 0;
+      box-shadow: none !important;
+      background: #ffffff !important;
+
+      &::part(background) {
+        background: #ffffff !important;
+      }
+      
+      ion-title {
+        font-weight: 800;
+        font-size: 18px;
+        text-align: center;
+        letter-spacing: -0.5px;
+        color: var(--eicher-blue, #294785) !important;
+      }
+    }
+  }
+
+  ion-content {
+    --background: #ffffff;
+  }
+}
+
+.modal-datetime-container {
+  padding: 8px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  
+  .datetime-combined-card {
+    background: #ffffff;
+    border-radius: 20px;
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid rgba(41, 71, 133, 0.08);
+    box-shadow: 0 8px 30px rgba(41, 71, 133, 0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .premium-calendar {
+    --background: #ffffff;
+    margin: 0 0 8px;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 270px;
+    height: auto;
+    contain: none;
+    overflow: visible;
+    opacity: 1 !important;
+    visibility: visible !important;
+    
+    &::part(calendar-day) {
+      font-weight: 600;
+      color: var(--eicher-blue, #294785);
+      font-size: 13px;
+      height: 32px !important;
+      width: 32px !important;
+      min-height: 32px !important;
+      min-width: 32px !important;
+      max-height: 32px !important;
+      max-width: 32px !important;
+      aspect-ratio: 1 / 1 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      margin: 4px auto !important;
+      border-radius: 50% !important;
+      padding: 0 !important;
+      --padding-start: 0 !important;
+      --padding-end: 0 !important;
+      --padding-top: 0 !important;
+      --padding-bottom: 0 !important;
+      box-sizing: border-box !important;
+    }
+
+    &::part(calendar-day active) {
+      background: #e33239 !important;
+      color: #ffffff !important;
+      opacity: 1 !important;
+      border-radius: 50% !important;
+      box-shadow: 0 4px 10px rgba(227, 50, 57, 0.3) !important;
+      font-weight: 800;
+      width: 32px !important;
+      height: 32px !important;
+      min-width: 32px !important;
+      min-height: 32px !important;
+      max-width: 32px !important;
+      max-height: 32px !important;
+      aspect-ratio: 1 / 1 !important;
+      padding: 0 !important;
+      margin: 4px auto !important;
+      --padding-start: 0 !important;
+      --padding-end: 0 !important;
+      box-sizing: border-box !important;
+    }
+
+    &::part(calendar-day disabled) {
+      opacity: 0.3;
+    }
+
+    &::part(day-name) {
+      color: #94a3b8;
+      font-weight: 700;
+      font-size: 10px;
+    }
+    
+    &::part(month-year-button) {
+      background: #f0f3f9;
+      border-radius: 10px;
+      color: var(--eicher-blue, #294785);
+      font-weight: 800;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+  }
+}
+
+// Custom Arrow-Based Time Picker Styling - V3 HYBRID - Compact Version
+.custom-time-picker {
+  margin-top: 0;
+  width: 100%;
+  background: transparent; // Background handled by parent card
+  border-radius: 0;
+  padding: 12px 0 0; // Less padding
+  border: none; // Border handled by parent card
+  box-shadow: none; // Shadow handled by parent card
+  border-top: 1px dashed rgba(41, 71, 133, 0.1); // Subtle divider
+
+  .time-picker-header {
+    text-align: center;
+    font-size: 10px; // Smaller
+    font-weight: 900;
+    color: var(--eicher-blue, #294785);
+    opacity: 0.6;
+    letter-spacing: 3px; // Tighter
+    margin-bottom: 16px; // Less margin
+    text-transform: uppercase;
+    position: relative;
+    
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 2px;
+      background: #e33239;
+      border-radius: 2px;
+    }
+  }
+
+  .time-picker-grid {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px; // Tighter
+  }
+
+  .time-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 62px; // Narrower
+
+    .arrow-btn {
+      --padding-start: 0;
+      --padding-end: 0;
+      height: 36px; // Shorter
+      width: 48px; // Narrower
+      margin: 0;
+      --background: #ffffff;
+      --color: var(--eicher-blue, #294785);
+      --border-radius: 10px;
+      --box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      --border-width: 1px;
+      --border-style: solid;
+      --border-color: rgba(41, 71, 133, 0.08);
+      
+      ion-icon {
+        font-size: 20px;
+      }
+
+      &.up { margin-bottom: 4px; }
+      &.down { margin-top: 4px; }
+      
+      &:active {
+        transform: scale(0.95);
+      }
+    }
+
+    .time-box {
+      background: #ffffff;
+      width: 100%;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border-radius: 12px;
+      border: 1.5px solid rgba(41, 71, 133, 0.08);
+      background: linear-gradient(to bottom, #ffffff, #fafbff);
+      
+      .wheel-input {
+        --padding-start: 0;
+        --padding-end: 0;
+        --padding-top: 0;
+        --padding-bottom: 0;
+        --color: var(--eicher-blue, #294785);
+        font-size: 24px;
+        font-weight: 800;
+        text-align: center;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        --background: transparent;
+
+        &::part(native) {
+          text-align: center;
+          padding: 0;
+        }
+      }
+      
+      &.ampm-box {
+        cursor: pointer;
+        background: rgba(41, 71, 133, 0.02);
+        
+        .ampm-text {
+          font-size: 18px;
+          font-weight: 800;
+          color: #e33239;
+        }
+
+        &:active {
+          background: rgba(41, 71, 133, 0.05);
+        }
+      }
+    }
+
+    .time-label {
+      font-size: 8px; // Smaller
+      margin-top: 4px;
+    }
+
+    &.ampm-col {
+      width: 76px; // Narrower
+    }
+  }
+
+  .time-divider {
+    font-size: 24px; // Smaller
+    padding-bottom: 20px;
+  }
+  
+  .time-picker-hint {
+    font-size: 9px; // Smaller
+    margin-top: 8px;
+  }
+}
+
+// Premium Action Buttons
+.BtnPause, .BtnComplete {
+  --border-radius: 12px !important;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  height: 52px;
+  width: 95%;
+  font-weight: 800;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin: 0 auto;
+  display: block;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  background: transparent !important; // Host must be transparent
+  --border-style: none;
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.BtnPause {
+  --background: linear-gradient(to right, #e33239, #c82c32) !important;
+  --color: #ffffff !important;
+  --box-shadow: 0 8px 25px rgba(227, 50, 57, 0.22);
+}
+
+.BtnComplete {
+  --background: linear-gradient(to right, #294785, #1d325e) !important;
+  --color: #ffffff !important;
+  --box-shadow: 0 8px 25px rgba(41, 71, 133, 0.22);
+}

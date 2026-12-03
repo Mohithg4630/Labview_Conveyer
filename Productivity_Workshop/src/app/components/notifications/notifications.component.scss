@@ -1,0 +1,400 @@
+.modern-header {
+  background: white;
+  z-index: 100;
+}
+
+.search-toolbar-div,
+.title-filter-toolbar-div {
+  background: white;
+  margin: 0;
+  padding: 0;
+}
+
+.title-filter-toolbar-div {
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+  .modern-content {
+    --background: #f8f9fc;
+  }
+
+  .action-control-row {
+    padding: 0 0 16px;
+
+    .modern-toggle-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #fff;
+      border: 1.5px solid #e9ecef;
+      border-radius: 14px;
+      padding: 12px 10px;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+
+      ion-icon {
+        font-size: 20px;
+        color: #6c757d;
+      }
+      .pill-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #495057;
+      }
+
+      .pill-badge {
+        background: #e33239;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 800;
+        padding: 2px 6px;
+        border-radius: 10px;
+        position: absolute;
+        top: -8px;
+        right: -4px;
+        box-shadow: 0 2px 5px rgba(227, 50, 57, 0.4);
+        border: 1.5px solid #fff;
+      }
+
+      &.active-pill {
+        background: #294785;
+        border-color: #294785;
+        box-shadow: 0 4px 12px rgba(41, 71, 133, 0.2);
+
+        ion-icon,
+        .pill-title {
+          color: #fff;
+        }
+      }
+
+      &:active {
+        transform: scale(0.97);
+      }
+    }
+  }
+
+// Filter Chips Header Styles
+.filter-chips-row {
+  margin: 0;
+  background: white;
+  padding: 0 16px 8px 16px;
+}
+
+.filter-chips-col {
+  padding: 0;
+}
+
+.modern-filter-scroll {
+  display: flex !important;
+  flex-direction: row !important;
+  overflow-x: auto;
+  gap: 8px;
+  padding: 2px 0;
+  -webkit-overflow-scrolling: touch;
+  
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.modern-chip-item {
+  display: inline-flex !important;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: #f8f9fa;
+  border: 1.5px solid #e9ecef;
+  color: #495057;
+
+  ion-icon {
+    margin-left: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    opacity: 0.7;
+    
+    &:hover {
+      opacity: 1;
+    }
+  }
+
+  &.chip-high {
+    border-color: #fd4d4d;
+    color: #fd4d4d;
+    background: rgba(253, 77, 77, 0.05);
+  }
+
+  &.chip-medium {
+    border-color: #ffa500;
+    color: #ffa500;
+    background: rgba(255, 165, 0, 0.05);
+  }
+
+  &.chip-low {
+    border-color: #27ae60;
+    color: #27ae60;
+    background: rgba(39, 174, 96, 0.05);
+  }
+}
+
+  .selection-control-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+    padding: 12px 16px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+
+    .selection-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      ion-checkbox {
+        --size: 18px;
+      }
+      .selection-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #343a40;
+      }
+    }
+
+    .selection-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      .result-count {
+        font-size: 12px;
+        font-weight: 500;
+        color: #adb5bd;
+      }
+
+      .modern-action-icon-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff1f1;
+        color: #e33239;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        ion-icon {
+          font-size: 18px;
+        }
+        &:active {
+          transform: scale(0.9);
+          background: #fed7d7;
+        }
+      }
+    }
+  }
+
+  .modern-premium-card {
+    display: flex;
+    background: #ffffff;
+    border-radius: 16px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    border-left: 6px solid #e9ecef;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    &:active {
+      transform: translateY(2px);
+    }
+    &.unread-card {
+      background: #dddddd;
+      border-left-width: 8px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+      animation: pulse-subtle 3s infinite ease-in-out;
+    }
+
+    @keyframes pulse-subtle {
+      0% { box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05); }
+      50% { box-shadow: 0 8px 35px rgba(0, 0, 0, 0.1); }
+      100% { box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05); }
+    }
+
+    &.priority-high {
+      border-left-color: #e33239;
+      .card-priority-tag {
+        background: #fff5f5;
+        color: #e33239;
+      }
+    }
+    &.priority-medium {
+      border-left-color: #ffa500;
+      .card-priority-tag {
+        background: #fffaf0;
+        color: #dd6b20;
+      }
+    }
+    &.priority-low {
+      border-left-color: #ffd700;
+      .card-priority-tag {
+        background: #fffff0;
+        color: #d69e2e;
+      }
+    }
+
+    .card-selection-strip {
+      padding: 16px 8px 16px 12px;
+      display: flex;
+      align-items: flex-start;
+      ion-checkbox {
+        --size: 18px;
+      }
+    }
+
+    .card-content-area {
+      flex: 1;
+      padding: 16px 16px 16px 4px;
+      cursor: pointer;
+
+      .card-top-header {
+        margin-bottom: 8px;
+
+        .card-jc-id-row {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          width: 100%;
+        }
+
+        .header-right-meta {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .unread-indicator-dot {
+          width: 8px;
+          height: 8px;
+          background: #3880ff;
+          border-radius: 50%;
+          box-shadow: 0 0 8px rgba(56, 128, 255, 0.6);
+        }
+
+        .card-jc-id {
+          font-size: 14px;
+          font-weight: 800;
+          color: #001868;
+          letter-spacing: -0.2px;
+        }
+
+        .card-priority-tag {
+          font-size: 9px;
+          font-weight: 800;
+          text-transform: uppercase;
+          padding: 2px 8px;
+          border-radius: 6px;
+        }
+      }
+
+      .card-time-metadata {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 12px;
+
+        .time-item {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          color: #6c757d;
+          font-size: 11px;
+          font-weight: 500;
+          ion-icon {
+            font-size: 13px;
+          }
+        }
+      }
+
+      .card-description-box {
+        font-size: 13px;
+        line-height: 1.5;
+        color: #495057;
+        font-weight: 500;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        transition: all 0.3s ease;
+
+        &.expanded-desc {
+          -webkit-line-clamp: unset;
+          line-clamp: unset;
+          display: block;
+        }
+      }
+
+      .card-actions-area {
+        margin-top: 10px;
+        text-align: right;
+
+        .action-link-btn {
+          font-size: 12px;
+          font-weight: 700;
+          color: #294785;
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          ion-icon {
+            font-size: 14px;
+          }
+        }
+      }
+    }
+  }
+
+  .modern-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+
+    .empty-icon-box {
+      width: 80px;
+      height: 80px;
+      background: #f1f4f9;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+
+      ion-icon {
+        font-size: 40px;
+        color: #ced4da;
+      }
+    }
+
+    h3 {
+      font-size: 18px;
+      font-weight: 800;
+      color: #343a40;
+      margin-bottom: 8px;
+    }
+    p {
+      font-size: 14px;
+      color: #6c757d;
+      font-weight: 500;
+      max-width: 240px;
+    }
+  }

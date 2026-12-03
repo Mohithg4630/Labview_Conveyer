@@ -1,0 +1,44 @@
+<ion-content class="welcome-page-content">
+  <div class="welcome-scroll-container">
+    <div class="welcome-wrapper">
+      
+      <!-- Top Branding -->
+      <div class="branding-top">
+        <img src="assets/imgs/EicherLogo.png" class="eicher-brand-img" alt="Eicher">
+      </div>
+
+      <!-- Center Icon and App Name -->
+      <div class="app-branding">
+        <img src="assets/imgs/Dashboard.png" class="app-dashboard-icon" alt="ProfiTech">
+        <div class="app-display-name">Eicher ProfiTech</div>
+      </div>
+
+      <!-- Welcome Message -->
+      <div class="welcome-text-group">
+        <h1 class="welcome-title">Welcome</h1>
+        <h2 class="user-display-name">
+          {{global.UserDetails[0]?.Name}} 
+          <span class="branch-code">({{global.UserDetails[0]?.BranchCode}})</span>
+        </h2>
+      </div>
+
+      <!-- Last Login Info -->
+      <div class="login-info-section">
+        <p class="last-login-text">
+          You have logged into last on {{global.UserDetails[0]?.LastLoginDate | date:"dd MMM yyyy"}} at {{global.UserDetails[0]?.LastLoginDate | date:"h:mm a"}}
+        </p>
+      </div>
+
+      <!-- Navigation Action -->
+      <div class="navigation-action">
+        <img src="assets/imgs/right.png" class="next-arrow-icon" (click)="nextClick()" alt="Next">
+      </div>
+
+      <!-- Version Footer -->
+      <footer class="welcome-footer">
+        <span class="version-display">Version {{global.AppVersion}} (Prod)</span>
+      </footer>
+
+    </div>
+  </div>
+</ion-content>

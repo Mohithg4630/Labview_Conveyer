@@ -1,0 +1,171 @@
+<ion-header>
+  <page-header></page-header>
+  <div class="search-toolbar-div">
+    <app-search
+      [placeholder]="(statusType === 'SearchVehicle' || statusType === 'SearchTechnician') ? 'Search by Job Card Number' : 'Search'"
+      [(searchText)]="SearchText" (searchTextChange)="SearchInputChange($event)"
+      [showSegment]="statusType === 'SearchVehicle' || statusType === 'SearchTechnician'"
+      [(segmentValue)]="ToggleStatus" (segmentValueChange)="ApplyFilter($event)" (sortClick)="JCSortClick($event)">
+    </app-search>
+  </div>
+
+  <div class="title-filter-toolbar-div">
+    <!-- Title & Filter Icon Row -->
+    <app-page-title [title]="config?.title" [count]="FinalJCList.length" (filterClick)="FilterClick()">
+    </app-page-title>
+
+    <!-- Active Filter Chips (Sticky) -->
+    <ion-row class="filter-chips-row" *ngIf="(FilterStatusList?.length ?? 0) > 0 || (FilterTypeList?.length ?? 0) > 0">
+      <ion-col class="filter-chips-col">
+        <ng-container *ngFor="let fl of FilterStatusList">
+          <div *ngIf="fl.isSelected" class="DivFilterStatus filter-chip-status">{{fl.name}}
+            <span class="chip-close" (click)="RemoveFilter(fl)">×</span>
+          </div>
+        </ng-container>
+        <ng-container *ngFor="let ty of FilterTypeList">
+          <div [style.borderColor]="ty.ColorName" *ngIf="ty.isSelected" class="DivFilterStatus">{{ty.name}}
+            <span class="chip-close" (click)="RemoveFilter(ty)">×</span>
+          </div>
+        </ng-container>
+        <ng-container *ngFor="let ts of FilterTechnicianStatusList">
+          <div *ngIf="ts.isSelected" class="DivFilterStatus filter-chip-tech">{{ts.name}}
+            <span class="chip-close" (click)="RemoveFilter(ts)">×</span>
+          </div>
+        </ng-container>
+      </ion-col>
+    </ion-row>
+  </div>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-grid style="padding: 10px;">
+    <!-- List -->
+    <ion-row class="tech-card-row">
+      <ion-card *ngFor="let pl of FinalJCList; let i = index" [ngClass]="{
+          'pause-border': pl.Ageing == 3 || statusType === 'Rejected' || pl.StatusName === 'Hold', 
+          'avl-border': pl.Ageing == 1 || pl.StatusName === 'Completed', 
+          'wip-border': pl.Ageing == 2 || (!pl.Ageing && statusType !== 'Rejected' && pl.StatusName !== 'Hold' && pl.StatusName !== 'Completed')
+        }" class="tech-card" (click)="JCListClick(pl)">
+        <ion-grid class="tech-card-grid">
+          <ion-row class="ion-align-items-center card-header-row no-wrap" style="padding: 5px;">
+            <ion-col class="flex-grow-1 header-text-col">
+              <div class="tech-name"><span class="jc-label">JC</span> {{pl.OrderNo}} | {{pl.VehicleNo}}</div>
+              <div class="tech-meta">
+                <span *ngIf="pl.CustomerName"><ion-icon name="person-outline"></ion-icon> {{pl.CustomerName}}
+                </span><span *ngIf="pl.IsKAMCustomer" class="kam-text">(P)</span>
+                <span *ngIf="pl.TechnicianName"> | <ion-icon name="build-outline"></ion-icon> <span
+                    class="tech-code">{{pl.TechnicianName}}</span></span>
+              </div>
+            </ion-col>
+            <ion-col size="auto" class="ion-text-end badge-col flex-shrink-0" *ngIf="pl.JobType" [style]="{ 'flex': '0 0 auto', 'width': 'auto' }">
+              <span class="lvl-badge-relative" 
+                [style.borderColor]="global.JobTypeColor(pl.JobType, pl.ColorName)"
+                [style.color]="global.JobTypeColor(pl.JobType, pl.ColorName)">
+                {{global.JobTypeFormat(pl.JobType)}}
+              </span>
+            </ion-col>
+          </ion-row>
+
+          <!-- Normal display (Ageing) -->
+          <ion-row class="time-row" *ngIf="(!pl.BilledHours || pl.BilledHours == 0) && statusType !== 'Rejected'">
+            <ion-col size="12">
+              <div class="ageing-section-flex" [class.tech-search-ageing]="statusType === 'SearchTechnician'">
+                <span class="time-label" *ngIf="pl.AgeingHours || pl.AgeingHours == 0 || pl.Ageing || pl.Ageing == 0">Ageing:</span>
+                <span class="time-value responsive-pill" *ngIf="pl.AgeingHours || pl.AgeingHours == 0 || pl.Ageing || pl.Ageing == 0" [ngClass]="{
+                   'pause-bg': pl.Ageing == 3 || statusType === 'Rejected' || pl.StatusName?.includes('Hold'), 
+                   'avl-bg': pl.Ageing == 1 || pl.StatusName?.includes('Completed'), 
+                   'wip-bg': pl.Ageing == 2 || (!pl.Ageing && statusType !== 'Rejected' && !pl.StatusName?.includes('Hold') && !pl.StatusName?.includes('Completed'))
+                }">{{global.DisplayTimeFormate1(pl.AgeingHours || pl.Ageing || 0)}}</span>
+
+                <!-- Simple Split Status for Tech Search -->
+                <div class="split-status-container" *ngIf="statusType === 'SearchTechnician' && pl.StatusName?.includes(' - ')">
+                  <div class="status-box-simple">
+                    <span class="status-label-normal">JC:</span>
+                    <span class="status-value-normal">{{pl.StatusName.split(' - ')[0]}}</span>
+                  </div>
+                  <span class="status-pipe">|</span>
+                  <div class="status-box-simple">
+                    <span class="status-label-normal">Tech:</span>
+                    <span class="status-value-normal">{{pl.StatusName.split(' - ')[1]}}</span>
+                  </div>
+                </div>
+              </div>
+            </ion-col>
+          </ion-row>
+
+          <!-- Billed hours specific display -->
+          <ion-row class="time-row customer-side-row" *ngIf="pl.BilledHours > 0" 
+            [class.no-border-tech]="statusType === 'SearchTechnician' && (pl.StatusName?.includes('Completed') || pl.StatusName?.includes('T5 Done'))"
+            [class.compact-tech-search]="statusType === 'SearchTechnician'">
+            <ion-col [size]="statusType === 'SearchTechnician' ? 'auto' : '6'" class="ion-text-start border-col">
+              <span class="time-label display-block">FRT Hrs</span>
+              <span class="time-value-bold">{{pl.BilledHours}} Hrs</span>
+            </ion-col>
+            <ion-col [size]="statusType === 'SearchTechnician' ? '' : '6'" class="ion-text-end">
+              <ng-container *ngIf="pl.StartDatetime || pl.StatusName">
+                <!-- Status/Time - HIDE for Tech Search -->
+                <span class="time-label display-block" *ngIf="statusType !== 'SearchTechnician' && !pl.StatusName?.includes('Completed') && !pl.StatusName?.includes('T5 Done')">Status / Time</span>
+                <span class="time-value display-block" *ngIf="statusType !== 'SearchTechnician' && pl.StartDatetime && !pl.StatusName?.includes('Completed') && !pl.StatusName?.includes('T5 Done')">{{pl.StartDatetime | date:'dd MMM yyyy, hh:mm a'}}</span>
+                
+                <!-- Simple Split Status for Tech Search -->
+                <div class="split-status-container" *ngIf="statusType === 'SearchTechnician' && pl.StatusName?.includes(' - ')">
+                  <div class="status-box-simple">
+                    <span class="status-label-normal">JC:</span>
+                    <span class="status-value-normal">{{pl.StatusName.split(' - ')[0]}}</span>
+                  </div>
+                  <span class="status-pipe">|</span>
+                  <div class="status-box-simple">
+                    <span class="status-label-normal">Tech:</span>
+                    <span class="status-value-normal">{{pl.StatusName.split(' - ')[1]}}</span>
+                  </div>
+                </div>
+
+                <!-- Normal Status -->
+                <span class="time-label-status" *ngIf="statusType !== 'SearchTechnician' && pl.StatusName">{{pl.StatusName}}</span>
+                <span class="time-label-status" *ngIf="statusType === 'SearchTechnician' && !pl.StatusName?.includes(' - ')">{{pl.StatusName}}</span>
+              </ng-container>
+            </ion-col>
+          </ion-row>
+
+          <!-- Status indicator (only if not already shown above) -->
+          <ion-row *ngIf="pl.StatusName && statusType !== 'Rejected' && (!pl.BilledHours || pl.BilledHours == 0) && statusType !== 'SearchTechnician'"
+            class="status-indicator-row">
+            <ion-col size="12">
+              <span class="time-label-status">{{pl.StatusName}}</span>
+            </ion-col>
+          </ion-row>
+
+          <!-- Rejected display -->
+          <ion-row class="time-row" *ngIf="statusType === 'Rejected' || pl.RejectedDate">
+            <ion-col size="12">
+              <div class="ageing-section-flex">
+                <span class="time-label" style="color:#d9534f; font-weight: bold;">Ageing:</span>
+                <span class="time-value pause-bg">{{global.DisplayTimeFormate1(pl.AgeingHours || pl.Ageing || 0)}}</span>
+              </div>
+
+            </ion-col>
+          </ion-row>
+
+        </ion-grid>
+      </ion-card>
+    </ion-row>
+
+    <!-- Fallback if No Data -->
+    <div *ngIf="FinalJCList?.length === 0" class="no-data-container">
+      <span class="no-data-text">No job cards found.</span>
+    </div>
+  </ion-grid>
+</ion-content>
+
+
+<ion-footer>
+  <page-footer></page-footer>
+</ion-footer>
+
+<app-common-filter [isOpen]="iscardOpen" [sections]="filterSections" (close)="FilterClick()"
+  (apply)="FilterApplyClick($event)" (reset)="FilterResetClick()">
+</app-common-filter>

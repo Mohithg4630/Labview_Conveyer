@@ -1,0 +1,205 @@
+<ion-header class="ion-no-border modern-header">
+  <page-header></page-header>
+  
+  <div class="search-toolbar-div">
+    <app-search
+      placeholder="Search Notifications, Job Cards..."
+      [(searchText)]="searchText"
+      (searchTextChange)="onSearchTextChange($event)"
+      [showSort]="true"
+      [showSegment]="true"
+      [(segmentValue)]="segmentValue"
+      [segmentOptions]="segmentOptions"
+      (segmentValueChange)="onSegmentChange($event)"
+      (sortClick)="sortMessages($event)">
+    </app-search>
+  </div>
+
+  <div class="title-filter-toolbar-div">
+    <!-- Fixed Common Title with Count -->
+    <app-page-title 
+      [title]="isAlertOpen ? 'Alerts' : 'Notifications'" 
+      [count]="currentCount"
+      (filterClick)="FilterClick()">
+    </app-page-title>
+
+    <!-- Active Filter Chips (Horizontal Scroll) -->
+    <ion-row class="filter-chips-row" *ngIf="(finalCheckedItems | keyvalue).length > 0">
+      <ion-col class="filter-chips-col">
+        <div class="modern-filter-scroll">
+          <ng-container *ngFor="let item of finalCheckedItems | keyvalue">
+            <div *ngIf="item.value"
+              class="modern-chip-item" 
+              [ngClass]="'chip-' + item.key.toLowerCase()">
+              {{item.key}}
+              <ion-icon name="close-circle" (click)="removeItem(item.key)"></ion-icon>
+            </div>
+          </ng-container>
+        </div>
+      </ion-col>
+    </ion-row>
+  </div>
+</ion-header>
+
+<ion-content class="modern-content">
+  <ion-refresher slot="fixed" (ionRefresh)="loadNotifications($event)">
+    <ion-refresher-content pullingIcon="chevron-down-circle-outline"></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-grid class="ion-padding-horizontal">
+    
+    <!-- Selection & Stats Header -->
+    <div class="selection-control-header" *ngIf="(isAlertOpen && filteredAlertMessages.length > 0) || (isNotificationOpen && filteredNotificationMessages.length > 0)">
+      <div class="selection-left">
+        <ion-checkbox mode="md" 
+          [checked]="isAlertOpen ? isSelectAllAlertChecked : isSelectAllNotificationChecked" 
+          (ionChange)="isAlertOpen ? SelectAllAlertMessages() : SelectAllNotificationMessages()">
+        </ion-checkbox>
+        <span class="selection-label">Select All</span>
+      </div>
+      <div class="selection-right">
+        <span class="result-count">{{isAlertOpen ? AlertSelectedMessageIDs.length : NotificationSelectedMessageIDs.length}} Selected</span>
+        <button class="modern-action-icon-btn delete-red" (click)="isAlertOpen ? deleteAlerts() : deleteNotifications()">
+          <ion-icon name="trash-outline"></ion-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Notifications/Alerts List -->
+    <div class="modern-card-list">
+      
+      <!-- Alerts View -->
+      <ng-container *ngIf="isAlertOpen">
+        <div *ngFor="let item of filteredAlertMessages" 
+          class="modern-premium-card"
+          [class.unread-card]="!item.IsRead"
+          [ngClass]="'priority-' + item.Priority.toLowerCase()">
+          
+          <div class="card-selection-strip">
+            <ion-checkbox mode="md" 
+              [checked]="isAlertMessageSelected(item.Alert_IC)" 
+              (ionChange)="AlertSelectedMessage(item.Alert_IC)">
+            </ion-checkbox>
+          </div>
+
+          <div class="card-content-area" (click)="alertReadMessage(item)">
+            <div class="card-top-header">
+              <div class="card-jc-id-row">
+                <span class="card-jc-id" *ngIf="!item.Description.includes('Technician Attendance detail')">
+                  JC {{item.JobcardNumber}} | {{item.LicensePlateNumber}}
+                </span>
+                <span class="card-jc-id" *ngIf="item.Description.includes('Technician Attendance detail')">
+                  Attendance Detail
+                </span>
+                <div class="header-right-meta">
+                  <span class="card-priority-tag">{{item.Priority}}</span>
+                  <div class="unread-indicator-dot" *ngIf="!item.IsRead"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-time-metadata">
+              <div class="time-item">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <span>{{item.NotificationsentTime | date:'dd MMM yyyy'}}</span>
+              </div>
+              <div class="time-item">
+                <ion-icon name="time-outline"></ion-icon>
+                <span>{{item.NotificationsentTime | date:'hh:mm a'}}</span>
+              </div>
+            </div>
+
+            <div class="card-description-box" [class.expanded-desc]="item.isClickOnViewMore">
+              {{ item.Description.includes('Technician Attendance detail') ? item.Description.split('-')[1] : item.Description }}
+            </div>
+
+            <div class="card-actions-area" *ngIf="item.Description.length > maxLengthOfMessage">
+              <span class="action-link-btn" (click)="$event.stopPropagation(); AlertshowFullMessage(item)">
+                {{!item.isClickOnViewMore ? 'View More' : 'View Less'}}
+                <ion-icon [name]="item.isClickOnViewMore ? 'chevron-up-outline' : 'chevron-down-outline'"></ion-icon>
+              </span>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Notifications View -->
+      <ng-container *ngIf="isNotificationOpen">
+        <div *ngFor="let item of filteredNotificationMessages" 
+          class="modern-premium-card"
+          [class.unread-card]="!item.IsRead"
+          [ngClass]="'priority-' + item.Priority.toLowerCase()">
+          
+          <div class="card-selection-strip">
+            <ion-checkbox mode="md" 
+              [checked]="isNotificationMessageSelected(item.Notification_IC)" 
+              (ionChange)="NotificationSelectedMessage(item.Notification_IC)">
+            </ion-checkbox>
+          </div>
+
+          <div class="card-content-area" (click)="notificationReadMessage(item)">
+            <div class="card-top-header">
+              <div class="card-jc-id-row">
+                <span class="card-jc-id" *ngIf="!item.Description.includes('No Job is assigned to Tech')">
+                  JC {{item.JC_Number}} | {{item.Vehicle_No}}
+                </span>
+                <span class="card-jc-id" *ngIf="item.Description.includes('No Job is assigned to Tech')">
+                  Job Assignment
+                </span>
+                <div class="header-right-meta">
+                  <span class="card-priority-tag">{{item.Priority}}</span>
+                  <div class="unread-indicator-dot" *ngIf="!item.IsRead"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-time-metadata">
+              <div class="time-item">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <span>{{item.NotificationsentTime | date:'dd MMM yyyy'}}</span>
+              </div>
+              <div class="time-item">
+                <ion-icon name="time-outline"></ion-icon>
+                <span>{{item.NotificationsentTime | date:'hh:mm a'}}</span>
+              </div>
+            </div>
+
+            <div class="card-description-box" [class.expanded-desc]="item.isClickOnViewMore">
+              {{ item.Description }}
+            </div>
+
+            <div class="card-actions-area" *ngIf="item.Description.length > maxLengthOfMessage">
+              <span class="action-link-btn" (click)="$event.stopPropagation(); NotificationshowFullMessage(item)">
+                {{!item.isClickOnViewMore ? 'View More' : 'View Less'}}
+                <ion-icon [name]="item.isClickOnViewMore ? 'chevron-up-outline' : 'chevron-down-outline'"></ion-icon>
+              </span>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Empty State -->
+      <div class="modern-empty-state" *ngIf="(isAlertOpen && filteredAlertMessages.length === 0) || (isNotificationOpen && filteredNotificationMessages.length === 0)">
+        <div class="empty-icon-box">
+          <ion-icon name="notifications-off-outline"></ion-icon>
+        </div>
+        <h3>No {{isAlertOpen ? 'Alerts' : 'Notifications'}} Found</h3>
+        <p>You're all caught up! Check back later for updates.</p>
+      </div>
+
+    </div>
+
+  </ion-grid>
+</ion-content>
+
+<ion-footer class="ion-no-border">
+  <page-footer></page-footer>
+</ion-footer>
+
+<app-common-filter
+  [isOpen]="iscardOpen"
+  [sections]="filterSections"
+  (close)="iscardOpen = false"
+  (apply)="FilterApplyClick($event)"
+  (reset)="FilterResetClick()">
+</app-common-filter>

@@ -1,0 +1,84 @@
+<div class="filter-backdrop" *ngIf="isOpen" (click)="onClose()"></div>
+
+<div class="DivActionSheet" *ngIf="isOpen">
+  <div class="sheet-handle"></div>
+  
+  <div class="sheet-header">
+    <h3 class="sheet-title">{{title}}</h3>
+    <ion-icon name="close-circle" class="IconClose" (click)="onClose()"></ion-icon>
+  </div>
+
+  <div class="DivASScrollable">
+    <!-- Single list support (filterList) -->
+    <ng-container *ngIf="sections.length === 0 && filterList.length > 0">
+      <ion-radio-group [(ngModel)]="selectedFilterId">
+        <ion-list lines="none" class="filter-list">
+          <ion-item *ngFor="let item of filterList" (click)="selectedFilterId = item.id; filterChange.emit(item)" class="filter-item">
+            <ion-radio slot="start" [value]="item.id" color="danger" mode="md"></ion-radio>
+            <ion-label class="filter-label">
+              <div class="activity-info">
+                <ion-icon *ngIf="item.iconName" [name]="item.iconName" class="item-icon-ion"></ion-icon>
+                <img *ngIf="item.iconPath && !item.iconName" [src]="item.iconPath" alt="" class="item-icon" onerror="this.src='assets/imgs/PauseIcon.png'"/>
+                <span>{{item.name}}</span>
+              </div>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </ion-radio-group>
+      <!-- Optional "Other" input for single list -->
+      <div *ngIf="showOtherInput && (selectedFilterId === 'OT' || selectedFilterId === 'Others')" class="other-reason-container">
+        <ion-item lines="none" class="other-input-item">
+          <ion-input [(ngModel)]="otherValue" (ionInput)="otherValueChange.emit(otherValue)" [placeholder]="otherPlaceholder" class="custom-input"></ion-input>
+        </ion-item>
+      </div>
+    </ng-container>
+
+    <!-- Multi-section support -->
+    <ng-container *ngIf="sections.length > 0">
+      <div *ngFor="let section of sections" class="filter-section">
+        <h4 *ngIf="section.title" class="filter-header">
+          {{section.title}} 
+          <span *ngIf="section.type === 'checkbox'" class="selected-count">{{getSelectedCount(section.items)}}</span>
+        </h4>
+
+        <div *ngIf="section.type === 'checkbox'" class="checkbox-group">
+          <ion-item *ngFor="let item of section.items" lines="none" class="filter-item" (click)="item.isSelected = !item.isSelected">
+            <ion-checkbox slot="start" [(ngModel)]="item.isSelected" color="danger" mode="md" (click)="$event.stopPropagation()"></ion-checkbox>
+            <ion-label class="filter-label">{{item.name}}</ion-label>
+          </ion-item>
+        </div>
+
+        <ion-radio-group *ngIf="section.type === 'radio'" [(ngModel)]="section.selectedId">
+          <ion-list lines="none" class="filter-list">
+            <ion-item *ngFor="let item of section.items" class="filter-item" (click)="section.selectedId = item.id">
+              <ion-radio slot="start" [value]="item.id" color="danger" mode="md"></ion-radio>
+              <ion-label class="filter-label">{{item.name}}</ion-label>
+            </ion-item>
+          </ion-list>
+        </ion-radio-group>
+      </div>
+    </ng-container>
+
+    <!-- Date Range Section -->
+    <div *ngIf="showDateRange || isDateRangeSelected()" class="date-range-container">
+      <p class="date-range-title">Custom Range</p>
+      <ion-grid class="ion-no-padding">
+        <ion-row>
+          <ion-col size="12">
+            <ion-range-calendar [(ngModel)]="dateRange" 
+                                [options]="optionsRange" 
+                                [type]="type" 
+                                [format]="'yyyy-MM-dd'"
+                                (ionChange)="DateRangeChange($event)">
+            </ion-range-calendar>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </div>
+  </div>
+
+  <div class="filter-footer">
+    <ion-button *ngIf="showReset" fill="outline" class="btn-reset" (click)="onReset()">RESET</ion-button>
+    <ion-button fill="solid" class="btn-apply" (click)="onApply()">{{applyLabel}}</ion-button>
+  </div>
+</div>

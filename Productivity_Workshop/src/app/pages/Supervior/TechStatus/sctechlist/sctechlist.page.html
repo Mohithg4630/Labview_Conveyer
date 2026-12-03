@@ -1,0 +1,51 @@
+<ion-header>
+  <page-header></page-header>
+  <app-search
+    placeholder="Search by Job Card Number"
+    [(searchText)]="SerachText"
+    (searchTextChange)="JCSearch($event)"
+    (sortClick)="JCSortClick($event)">
+  </app-search>
+
+  <app-page-title
+    title="Total Technicians"
+    [count]="FinalTechnicianList.length"
+    [showFilter]="false">
+  </app-page-title>
+</ion-header>
+
+<ion-content style="--background: #fbfaff;">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-grid style="padding: 10px;">
+    <ion-row class="tech-card-row">
+      <ion-card class="tech-card" 
+        [ngClass]="{ 'avl-border': t.ColorStatus==0, 'wip-border': t.ColorStatus==1, 'pause-border': t.ColorStatus==2 }" 
+        *ngFor="let t of FinalTechnicianList; let i = index">
+        <ion-grid class="tech-card-grid">
+          <ion-row class="ion-align-items-center no-wrap" style="padding: 5px;">
+            <ion-col class="flex-grow-1">
+              <span class="tech-name">{{t.Name}}</span>
+              <span class="tech-count" *ngIf="t.JCCount > 0"> ({{t.JCCount}})</span>
+              <span class="tech-code"> | {{t.Code}}</span>
+            </ion-col>
+            <ion-col size="auto" class="lvl-col flex-shrink-0">
+              <img src="assets/imgs/engineer.png" class="lvl-icon" alt="Level">
+              <span class="lvl-badge" *ngIf="t.CompetencyLevel">{{t.CompetencyLevel}}</span>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card>
+    </ion-row>
+
+    <div *ngIf="FinalTechnicianList?.length === 0" class="no-data-container">
+      <span class="no-data-text">No technicians found.</span>
+    </div>
+  </ion-grid>
+</ion-content>
+
+<ion-footer>
+  <page-footer></page-footer>
+</ion-footer>

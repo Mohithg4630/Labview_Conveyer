@@ -1,0 +1,7 @@
+{
+  "name": "Eicher ProfiTech",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

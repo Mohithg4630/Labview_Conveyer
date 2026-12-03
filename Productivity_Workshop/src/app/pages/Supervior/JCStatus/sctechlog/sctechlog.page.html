@@ -1,0 +1,83 @@
+<ion-header>
+  <page-header></page-header>
+  <!-- Fixed Attractive Page Title -->
+  <div class="content-header-attractive" *ngIf="ActivityLogs && ActivityLogs.length > 0">
+    <div class="title-main-box">
+      <span class="sub-indicator">Technician Activity</span>
+      <h1 class="main-title-label">Status History Timeline</h1>
+    </div>
+    <div class="activity-count-badge" *ngIf="ActivityLogs">
+      <span>{{ActivityLogs.length}} Entries</span>
+    </div>
+  </div>
+</ion-header>
+
+<ion-content>
+  <div class="aesthetic-timeline" *ngIf="ActivityLogs && ActivityLogs.length > 0">
+    <div *ngFor="let al of ActivityLogs; let i = index">
+      
+      <!-- Premium Date Separator -->
+      <div class="date-header-marker" *ngIf="al.ListType == 1">
+        <span class="day-label">{{GetDateFormat(al.ActDateTime)}}</span>
+      </div>
+
+      <!-- Modern Timeline Hub Item -->
+      <div class="timeline-hub" [ngClass]="{
+        'st-allocated': al.Act_Type == 0,
+        'st-started': al.Act_Type == 1,
+        'st-paused': al.Act_Type == 2,
+        'st-completed': al.Act_Type == 3
+      }">
+        <div class="hub-container">
+          <div class="hub-icon-box">
+            <ion-icon name="person-add" *ngIf="al.Act_Type == 0"></ion-icon>
+            <ion-icon name="play-circle" *ngIf="al.Act_Type == 1"></ion-icon>
+            <ion-icon name="pause-circle" *ngIf="al.Act_Type == 2"></ion-icon>
+            <ion-icon name="checkmark-done-circle" *ngIf="al.Act_Type == 3"></ion-icon>
+          </div>
+        </div>
+
+        <div class="aesthetic-card">
+          <div class="card-glow-bar"></div>
+          
+          <!-- Aesthetic Card Watermark Icon -->
+          <div class="card-watermark-icon">
+            <ion-icon name="person-add" *ngIf="al.Act_Type == 0"></ion-icon>
+            <ion-icon name="play-circle" *ngIf="al.Act_Type == 1"></ion-icon>
+            <ion-icon name="pause-circle" *ngIf="al.Act_Type == 2"></ion-icon>
+            <ion-icon name="checkmark-done-circle" *ngIf="al.Act_Type == 3"></ion-icon>
+          </div>
+
+          <div class="card-main-content">
+            <div class="status-header">
+              <span class="status-title">
+                <span *ngIf="al.Act_Type == 0">Allocated <span class="assigned-meta" *ngIf="al.AssignedByName">({{al.AssignedByName}})</span></span>
+                <span *ngIf="al.Act_Type == 1">Started</span>
+                <span *ngIf="al.Act_Type == 2">Paused</span>
+                <span *ngIf="al.Act_Type == 3">Completed</span>
+              </span>
+              <span class="time-readout">
+                {{al.ActDateTime | date:'hh:mm a'}}
+              </span>
+            </div>
+            <div class="activity-subtitle" *ngIf="SelectedTech">
+               Technician: {{SelectedTech.Name}}
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div *ngIf="ActivityLogs && ActivityLogs.length === 0" class="no-activity-aesthetic">
+    <div class="empty-icon-wrap">
+      <ion-icon name="hourglass-outline"></ion-icon>
+    </div>
+    <p>No activity records found for this job card.</p>
+  </div>
+</ion-content>
+
+<ion-footer>
+  <page-footer></page-footer>
+</ion-footer>

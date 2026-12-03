@@ -1,0 +1,66 @@
+<ion-header>
+  <page-header></page-header>
+  <app-search placeholder="Search by Job Card Number" [(searchText)]="SerachText"
+    (searchTextChange)="JCSearch($event)" (sortClick)="JCSortClick($event)">
+  </app-search>
+
+  <app-page-title title="Paused" [count]="FinalPauseList.length" [showFilter]="false">
+  </app-page-title>
+</ion-header>
+
+<ion-content style="--background: #fbfaff;">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-grid style="padding: 10px;">
+    <!-- List -->
+    <ion-row class="tech-card-row">
+      <ion-card *ngFor="let pl of FinalPauseList; let i = index" (click)="PauseListClick(pl)"
+        class="tech-card pause-border">
+        <ion-grid class="tech-card-grid">
+          <ion-row class="ion-align-items-center card-header-row no-wrap" style="padding: 5px;">
+            <ion-col class="flex-grow-1 header-text-col">
+              <div class="tech-name">
+                {{pl.EmployeeName}} <span class="tech-count" *ngIf="pl.OnHoldCount > 0">({{pl.OnHoldCount}})</span>
+              </div>
+              <div class="tech-meta">
+                {{pl.JobRole}} | <span class="tech-code">{{pl.EmployeeCode}}</span>
+              </div>
+            </ion-col>
+            <ion-col size="auto" class="lvl-col flex-shrink-0">
+              <img src="assets/imgs/engineer.png" class="lvl-icon" alt="Level">
+              <span class="lvl-badge" *ngIf="pl.CompetencyLevel">{{pl.CompetencyLevel}}</span>
+            </ion-col>
+          </ion-row>
+
+          <ion-row class="time-row">
+            <ion-col size="4">
+              <div class="jc-order pause-color">{{pl.JCOrderNo}}</div>
+            </ion-col>
+            <ion-col size="8" class="ion-text-end">
+              <span class="time-label">Paused from:</span>
+              <span class="time-value pause-bg">{{global.DisplayTimeFormate1(pl.AgeinginMins)}}</span>
+            </ion-col>
+          </ion-row>
+
+          <ion-row class="reason-row" *ngIf="pl.PauseReason != ''">
+            <ion-col size="12">
+              <div class="reason-box">
+                <span class="reason-label">Reason:</span> {{pl.PauseReason}}
+              </div>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card>
+    </ion-row>
+
+    <div *ngIf="FinalPauseList?.length === 0" class="no-data-container">
+      <span class="no-data-text">No technicians in Paused status.</span>
+    </div>
+  </ion-grid>
+</ion-content>
+
+<ion-footer>
+  <page-footer></page-footer>
+</ion-footer>

@@ -1,0 +1,303 @@
+.search-toolbar-div,
+.title-filter-toolbar-div {
+  background: white;
+  margin: 0;
+  padding: 0;
+}
+
+.title-filter-toolbar-div {
+  border-bottom: 1px solid #eee;
+}
+
+ion-header {
+  background: white;
+
+  // Ensure no gaps between toolbars
+  ion-toolbar+ion-toolbar {
+    margin-top: -1px;
+  }
+}
+
+// Side-by-side Filter Chips
+.filter-chips-container {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 0 12px 8px 12px !important;
+  background: white;
+  width: 100%;
+}
+
+.filter-chip-wrapper {
+  display: inline-flex !important;
+  flex-shrink: 0 !important;
+  width: auto !important;
+}
+
+.filter-chip-status {
+  background: #f8f9fa !important;
+}
+
+.DivFilterStatus {
+  display: inline-flex !important;
+  align-items: center !important;
+  width: auto !important;
+  max-width: fit-content !important;
+  white-space: nowrap !important;
+  padding: 2px 8px !important;
+  height: auto !important;
+  border-width: 1.5px !important;
+  border-radius: 6px !important;
+  font-weight: 600 !important;
+  font-size: 11px !important;
+  margin: 2px 0 !important;
+}
+
+.chip-close {
+  margin-left: 6px;
+  font-weight: 800;
+  cursor: pointer;
+  font-size: 14px;
+  opacity: 0.6;
+
+  &:hover {
+    opacity: 1;
+  }
+}
+
+// Segment Toggle 
+.segment-container {
+  margin: 0 12px 10px 12px !important;
+}
+
+// Card Header Flex Fix
+.card-header-row {
+  margin-bottom: 4px;
+
+  &.no-wrap {
+    flex-wrap: nowrap !important;
+  }
+}
+
+.flex-grow-1 {
+  flex: 1;
+  min-width: 0; // Importance for ellipsis
+}
+
+.flex-shrink-0 {
+  flex-shrink: 0 !important;
+}
+
+.header-text-col {
+  padding-right: 8px !important;
+}
+
+.tech-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 800 !important;
+  font-size: 14px !important; // Controlled size
+
+  .jc-label {
+    color: #a8a6a6;
+    font-weight: 600;
+    margin-right: 5px;
+  }
+}
+
+.lvl-badge-relative {
+  font-size: 10px;
+  font-weight: 800;
+  border: 1.5px solid;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  text-transform: uppercase;
+  flex-shrink: 0;
+  margin-right: 2px; // Reduced to fit better on tiny screens
+}
+
+// Responsive Pills & Time Display
+.card-divider {
+  display: none; // REMOVED to solve 'double lines' as global.scss already has border-top on .time-row
+}
+
+.ageing-section-flex {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end; // Right aligned as requested
+  gap: 15px; // Spacing between label and pill
+  width: 100%;
+  margin-top: 5px;
+
+  &.tech-search-ageing {
+    justify-content: space-between !important;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+}
+
+.duration-container {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.time-label {
+  white-space: nowrap;
+  font-size: 11px;
+  color: #666;
+  font-weight: 700;
+}
+
+.time-value-bold {
+  color: #333;
+  font-weight: 800;
+}
+
+.responsive-pill {
+  min-width: 90px;
+  text-align: center;
+  display: inline-flex !important;
+  justify-content: center;
+  align-items: center;
+  padding: 3px 10px !important;
+  font-size: 11px !important;
+  white-space: nowrap !important;
+  border-radius: 6px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.status-indicator-row {
+  margin-top: -5px; // Bring closer to divider if needed
+  margin-bottom: 5px;
+  text-align: end;
+
+  ion-col {
+    padding: 0 5px;
+  }
+}
+
+.time-label-status {
+  font-weight: 700;
+  font-size: 10px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.kam-text {
+  color: #ffd700;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.display-block {
+  display: block;
+}
+
+.customer-side-row {
+  margin-top: 5px;
+  padding: 8px 0;
+  border-top: 1px solid #f0f0f0;
+
+  .border-col {
+    border-right: 1px solid #f0f0f0;
+  }
+
+  .time-label {
+    margin-bottom: 2px;
+  }
+
+  .time-value {
+    font-size: 13px;
+    color: #444;
+    font-weight: 600;
+  }
+
+  .time-label-status {
+    color: #294785;
+    font-size: 11px;
+    margin-top: 2px;
+    display: block;
+  }
+
+  &.compact-tech-search {
+    justify-content: space-between !important;
+
+    .border-col {
+      border-right: 1px solid #f0f0f0;
+      padding-right: 15px !important;
+      flex: 0 0 auto !important;
+    }
+
+    .ion-text-end {
+      text-align: right !important;
+      flex: 1 !important;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    &.no-border-tech {
+      .border-col {
+        border-right: none !important;
+      }
+    }
+  }
+
+  &.no-border-tech {
+    border-top: none !important;
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+  }
+}
+
+.filter-chip-tech {
+  border-color: #e33239 !important; // Eicher Red for tech chips
+  color: #333;
+  background: rgba(227, 50, 57, 0.05);
+}
+
+.split-status-container {
+  display: flex;
+  flex-direction: row; 
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.status-box-simple {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+
+  .status-label-normal {
+    font-size: 10px;
+    color: #888;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .status-value-normal {
+    font-size: 11px;
+    font-weight: 800;
+    color: #294785;
+  }
+}
+
+.status-pipe {
+  color: #ccc;
+  margin: 0 4px;
+}
+
+ion-content {
+  --background: #fbfaff;
+}

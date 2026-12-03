@@ -1,0 +1,66 @@
+<div class="login-fixed-bg"></div>
+<ion-content class="login-page-content">
+  <div class="login-main-container">
+    
+    <!-- Top Branding -->
+    <div class="branding-top">
+      <img src="assets/imgs/EicherLogo.png" class="main-logo" alt="Eicher Logo">
+    </div>
+
+    <!-- Middle Section: Dashboard Icon & Title -->
+    <div class="branding-middle">
+      <img src="assets/imgs/Dashboard.png" class="dash-icon-center" alt="Dashboard">
+      <div class="app-title-text">Eicher ProfiTech</div>
+    </div>
+
+    <!-- Login Area -->
+    <div class="login-form-area">
+      <h1 class="login-heading">Login</h1>
+      <p class="login-sub-text">Login to the era of productivity</p>
+
+      <!-- Form Fields -->
+      <div class="fields-wrapper">
+        <!-- User ID -->
+        <div class="custom-field">
+          <div class="field-icon-col">
+            <img src="assets/imgs/user.png" class="red-icon">
+          </div>
+          <div class="field-content-col">
+            <label class="grey-label">User ID</label>
+            <input type="text" [(ngModel)]="Username" class="flat-input" placeholder=" " (keyup.enter)="LoginClick()">
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="custom-field">
+          <div class="field-icon-col">
+            <img src="assets/imgs/lock.png" class="red-icon">
+          </div>
+          <div class="field-content-col">
+            <label class="grey-label">Password</label>
+            <div class="pwd-input-row">
+              <input [type]="showPassword ? 'text' : 'password'" [(ngModel)]="Password" class="flat-input" placeholder=" " (keyup.enter)="LoginClick()">
+              <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'" class="eye-toggle-btn" (click)="ShowClick()"></ion-icon>
+            </div>
+          </div>
+        </div>
+
+        <!-- Forgot Password Link -->
+        <div class="forgot-wrapper">
+          <span class="forgot-pwd-link" (click)="ForgotPasswordClick()">Forgot Password?</span>
+        </div>
+      </div>
+
+      <!-- Action Button -->
+      <div class="btn-container">
+        <button class="full-width-login-btn" (click)="LoginClick()">LOGIN</button>
+      </div>
+
+      <!-- Footer Version -->
+      <div class="version-info">
+        Version {{global.AppVersion}} (Prod)
+      </div>
+    </div>
+
+  </div>
+</ion-content>

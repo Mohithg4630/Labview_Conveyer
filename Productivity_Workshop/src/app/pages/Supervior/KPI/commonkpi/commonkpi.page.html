@@ -1,0 +1,270 @@
+<ion-header>
+  <page-header></page-header>
+  
+  <app-search 
+    placeholder="Search"
+    [(searchText)]="SrchText"
+    (searchTextChange)="SearchInputChange($event)"
+    [showStats]="config.hasStats"
+    (sortClick)="SortClick()"
+    (statsClick)="StatsClick()">
+  </app-search>
+
+  <div class="title-toolbar-fixed">
+    <app-page-title
+      [filterLabel]="SelectedFilterName"
+      (filterClick)="FilterClick()">
+    </app-page-title>
+  </div>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-grid style="padding: 10px; padding-top: 5px;">
+
+    <!-- Premium Summary Card -->
+    <div class="premium-summary-card">
+      <div class="kpi-header">
+        <div class="kpi-label-group">
+          <span class="kpi-main-label">{{config.title}}</span>
+          <span class="kpi-main-value">{{KpiDetails?.[config.percField]}}%</span>
+        </div>
+        
+        <div class="trend-badge" *ngIf="KpiDetails?.[config.diffField] != 0"
+          [ngClass]="(KpiDetails?.[config.diffField] < 0) ? 'down' : 'up'">
+          <img [src]="(KpiDetails?.[config.diffField] < 0) ? 'assets/imgs/decrease.png' : 'assets/imgs/increase.png'">
+          <span>{{global.AbsoluteValue(KpiDetails?.[config.diffField])}}%</span>
+        </div>
+      </div>
+
+      <!-- Subtle Progress Bar -->
+      <div class="progress-container">
+        <div class="progress-fill" [style.width]="(KpiDetails?.[config.percField] > 100 ? 100 : (KpiDetails?.[config.percField] || 0)) + '%'"></div>
+      </div>
+
+      <!-- Metric Grid -->
+      <div class="metric-grid">
+        <div class="metric-box">
+          <span class="metric-label">YTD</span>
+          <span class="metric-value">{{KpiDetails?.YTD}}%</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">LM</span>
+          <span class="metric-value">{{KpiDetails?.LM}}%</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">MTD</span>
+          <span class="metric-value">{{KpiDetails?.MTD}}%</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">7D</span>
+          <span class="metric-value">{{KpiDetails?.Last7Days}}%</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">LD</span>
+          <span class="metric-value">{{KpiDetails?.LastDay}}%</span>
+        </div>
+      </div>
+
+      <!-- Summary Counters (Integrated) -->
+      <div class="summary-counters">
+        <div class="counter-item" *ngFor="let s of config.summaryLabels">
+          <span class="counter-value">{{getSummaryValue(s.valueExpr)}}</span>
+          <span class="counter-label">{{s.label}}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modern Filter Section -->
+    <div class="filter-section">
+      <div class="scroll-wrapper">
+        <!-- ALL chip -->
+        <div class="filter-chip-item" (click)="filterByPercentage('ALL')"
+          [ngClass]="{'active-chip': activeFilter.includes('ALL')}">
+          <div class="chip-count">{{ totalCount }}</div>
+          <span class="chip-label" style="background: #a8a6a6;">ALL</span>
+        </div>
+        <!-- Dynamic buckets -->
+        <div class="filter-chip-item" *ngFor="let bucket of config.filterBuckets; let bi = index"
+          (click)="filterByPercentage(bucket.key)"
+          [ngClass]="{'active-chip': activeFilter.includes(bucket.key)}">
+          <div class="chip-count">{{bucketCounts[bi]}}</div>
+          <span class="chip-label" [style.background]="bucket.color"
+            [style.color]="bucket.textColor || 'white'">{{bucket.label}}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-divider-line"></div>
+
+    <!-- No data -->
+    <ion-row *ngIf="ListData?.length === 0" class="ion-margin-top">
+      <ion-col>
+        <span class="SpnNoData">No data available for the selected filter range</span>
+      </ion-col>
+    </ion-row>
+
+    <!-- ═══════════ PRODUCTIVITY Cards ═══════════ -->
+    <ion-row *ngIf="kpiType === 'productivity'" class="tech-card-row">
+      <ion-card *ngFor="let dt of ListData; let i=index" 
+        [ngClass]="getKpiColorClass(dt.ProductivityPerc)" class="tech-card">
+        <ion-grid class="tech-card-grid">
+          <ion-row class="card-header-row ion-align-items-center no-wrap">
+            <ion-col class="flex-grow-1 header-text-col">
+              <div class="tech-name">
+                {{dt.ProductivityDate | date:'dd MMM yyyy'}} | 
+                <span class="text-title-blue">{{dt.ProductivityPerc}}%</span>
+              </div>
+            </ion-col>
+            <ion-col size="auto" class="ion-text-end flex-shrink-0">
+              <div class="flex-center">
+                <img src="assets/imgs/decrease.png" *ngIf="dt.ProductivityDiff < 0" class="trend-arrow">
+                <img src="assets/imgs/increase.png" *ngIf="dt.ProductivityDiff > 0" class="trend-arrow">
+                <span [ngClass]="(dt.ProductivityDiff < 0) ? 'trend-text-red' : 'trend-text-green'">
+                  {{global.AbsoluteValue(dt.ProductivityDiff)}}%
+                </span>
+                <div class="lvl-col" *ngIf="dt.CompetencyLevel">
+                  <img src="assets/imgs/engineer.png" class="lvl-icon" alt="Level">
+                  <span class="lvl-badge">{{dt.CompetencyLevel}}</span>
+                </div>
+              </div>
+            </ion-col>
+          </ion-row>
+
+          <ion-row class="customer-side-row">
+            <ion-col size="6" class="ion-text-start border-col">
+              <span class="time-label display-block">Billed Hrs</span>
+              <span class="time-value-bold">{{dt.BilledHoursVal}}</span>
+            </ion-col>
+            <ion-col size="6" class="ion-text-end">
+              <span class="time-label display-block">Avl. Hrs</span>
+              <span class="time-value-bold">{{dt.AvailableHoursVal}}</span>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card>
+    </ion-row>
+
+    <!-- ═══════════ REALIZATION Cards ═══════════ -->
+    <ion-row *ngIf="kpiType === 'realization'" class="tech-card-row">
+      <ion-card *ngFor="let jc of ListData; let i = index" 
+        [ngClass]="getKpiColorClass(jc.RealizationPerc)" class="tech-card">
+        <ion-grid class="tech-card-grid">
+          <ion-row class="card-header-row ion-align-items-center no-wrap">
+            <ion-col class="flex-grow-1 header-text-col">
+              <div class="tech-name">
+                <span class="jc-label">JC</span> {{jc.OrderNo}} | 
+                <span class="text-title-blue">{{jc.RealizationPercVal}}</span>
+              </div>
+            </ion-col>
+            <ion-col size="auto" class="ion-text-end flex-shrink-0">
+               <div class="flex-center" *ngIf="jc.RealizationDiff != undefined">
+                <img src="assets/imgs/decrease.png" *ngIf="jc.RealizationDiff < 0" class="trend-arrow">
+                <img src="assets/imgs/increase.png" *ngIf="jc.RealizationDiff > 0" class="trend-arrow">
+                <span *ngIf="jc.RealizationDiff != 0" [ngClass]="(jc.RealizationDiff < 0) ? 'trend-text-red' : 'trend-text-green'">
+                  {{global.AbsoluteValue(jc.RealizationDiff)}}%
+                </span>
+                <div class="lvl-col" *ngIf="jc.CompetencyLevel">
+                  <img src="assets/imgs/engineer.png" class="lvl-icon" alt="Level">
+                  <span class="lvl-badge">{{jc.CompetencyLevel}}</span>
+                </div>
+              </div>
+              <div class="job-type-badge" *ngIf="jc.Jobtype" [style.borderColor]="jc.JCTypeColor || '#333'" [style.color]="jc.JCTypeColor || '#333'">
+                {{global.JobTypeFormat(jc.Jobtype)}}
+              </div>
+            </ion-col>
+          </ion-row>
+
+          <ion-row class="customer-side-row">
+            <ion-col size="6" class="ion-text-start border-col">
+              <span class="time-label display-block">Billed Hrs</span>
+              <span class="time-value-bold">{{jc.BilledHoursVal}}</span>
+            </ion-col>
+            <ion-col size="6" class="ion-text-end">
+              <span class="time-label display-block">Worked Hrs</span>
+              <span class="time-value-bold">{{jc.WorkedHoursVal}}</span>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card>
+    </ion-row>
+
+    <!-- ═══════════ UTILIZATION Cards ═══════════ -->
+    <ion-row *ngIf="kpiType === 'utilization'" class="tech-card-row">
+      <ion-card *ngFor="let e of ListData; let i = index" 
+        [ngClass]="getKpiColorClass(e.UtilizationPerc) + ' ripple-parent ion-activatable'" 
+        class="tech-card" (click)="toggleDetails(i, e)">
+        <ion-ripple-effect></ion-ripple-effect>
+        <ion-grid class="tech-card-grid">
+          <ion-row class="card-header-row ion-align-items-center no-wrap">
+            <ion-col class="flex-grow-1 header-text-col">
+              <div class="tech-name">
+                {{e.EmployeeName}} | 
+                <span class="text-title-blue">{{e.UtilizationPercVal}}</span>
+              </div>
+              <div class="tech-meta" style="font-size: 11px; color: #666; font-weight: 600;">
+                {{e.JobRole}} | {{e.EmployeeCode}}
+              </div>
+            </ion-col>
+            <ion-col size="auto" class="ion-text-end flex-shrink-0">
+              <div class="flex-center" style="margin-bottom: 5px;">
+                <img src="assets/imgs/decrease.png" *ngIf="e.UtilizationDiff < 0" class="trend-arrow">
+                <img src="assets/imgs/increase.png" *ngIf="e.UtilizationDiff > 0" class="trend-arrow">
+                <span *ngIf="e.UtilizationDiff != 0" [ngClass]="(e.UtilizationDiff < 0) ? 'trend-text-red' : 'trend-text-green'">
+                  {{global.AbsoluteValue(e.UtilizationDiff)}}%
+                </span>
+                <div class="lvl-col" *ngIf="e.CompetencyLevel">
+                  <img src="assets/imgs/engineer.png" class="lvl-icon" alt="Level">
+                  <span class="lvl-badge">{{e.CompetencyLevel}}</span>
+                </div>
+              </div>
+              <img [src]="(isExpanded[i]) ? 'assets/imgs/ArrowUp.png' : 'assets/imgs/DownArrow.png'"
+                style="width: 20px; opacity: 0.6;" alt="Toggle">
+            </ion-col>
+          </ion-row>
+
+          <!-- Expanded details -->
+          <div *ngIf="isExpanded[i]" class="ion-margin-top" style="border-top: 1px solid #eee; padding-top: 10px;">
+            <ion-row class="ion-text-center text-bold">
+              <ion-col size="2" class="time-period-header-col" style="font-size: 9px;">YTD</ion-col>
+              <ion-col size="2" class="time-period-header-col" style="font-size: 9px;">LM</ion-col>
+              <ion-col size="2" class="time-period-header-col" style="font-size: 9px;">MTD</ion-col>
+              <ion-col size="3" class="time-period-header-col" style="font-size: 9px;">Last 7D</ion-col>
+              <ion-col size="3" class="time-period-header-col no-border-right" style="font-size: 9px;">Last Day</ion-col>
+            </ion-row>
+
+            <ion-row *ngIf="e.detailsLoaded" class="ion-text-center">
+              <ion-col size="2" class="time-period-value-col" style="font-size: 11px;">{{e.Details.YTD}}%</ion-col>
+              <ion-col size="2" class="time-period-value-col" style="font-size: 11px;">{{e.Details.LM}}%</ion-col>
+              <ion-col size="2" class="time-period-value-col" style="font-size: 11px;">{{e.Details.MTD}}%</ion-col>
+              <ion-col size="3" class="time-period-value-col" style="font-size: 11px;">{{e.Details.Last7Days}}%</ion-col>
+              <ion-col size="3" class="time-period-value-col no-border-right" style="font-size: 11px;">{{e.Details.LastDay}}%</ion-col>
+            </ion-row>
+            <ion-row *ngIf="!e.detailsLoaded" class="ion-text-center ion-padding">
+              <ion-col><ion-label style="font-size: 11px;">Loading details...</ion-label></ion-col>
+            </ion-row>
+          </div>
+        </ion-grid>
+      </ion-card>
+    </ion-row>
+
+  </ion-grid>
+</ion-content>
+
+<ion-footer>
+  <page-footer></page-footer>
+</ion-footer>
+
+<app-common-filter
+  [isOpen]="global.iscardOpen"
+  [sections]="filterSections"
+  [showDateRange]="SelectedFilter == '6'"
+  [(dateFrom)]="SearchFromDate"
+  [(dateTo)]="SearchToDate"
+  (close)="FilterClick()"
+  (apply)="FilterApplyClick($event)"
+  (reset)="FilterResetClick()">
+</app-common-filter>
