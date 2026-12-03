@@ -9,102 +9,128 @@ on:
   workflow_dispatch:
     inputs:
       app_version:
-        description: 'Enter application version (Example: 1.0.1)'
+        description: "Enter application version (Example: 1.0.1)"
         required: true
         type: string
-        default: '1.0.1'
+        default: "1.0.1"
 
-permissions:
-  contents: read
+env:
+  APP_VERSION: ${{ github.event.inputs.app_version || '1.0.1' }}
 
 jobs:
-  build:
-    name: Build Eicher ProfiTech Android APK
+  build-android:
+    name: Build Eicher ProfiTech APK
     runs-on: ubuntu-latest
 
-    env:
-      APP_VERSION: ${{ inputs.app_version || '1.0.1' }}
-
     steps:
-      - name: Checkout source code
+      # 1. Download repository code
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Locate Ionic project
-        id: locate
-        shell: bash
+      # 2. Verify Ionic project structure
+      - name: Check Project Files
+        working-directory: Productivity_Workshop
         run: |
-          set -e
+          echo "Checking Ionic project files..."
 
-          if [ -f "package.json" ]; then
-            APP_DIR="."
-          elif [ -f "Productivity_Workshop/package.json" ]; then
-            APP_DIR="Productivity_Workshop"
-          else
-            echo "ERROR: Ionic project not found."
-            find . -maxdepth 5 -name package.json -print
+          if [ ! -f package.json ]; then
+            echo "ERROR: package.json not found."
             exit 1
           fi
 
-          test -f "$APP_DIR/package-lock.json"
-          test -f "$APP_DIR/android/gradlew"
+          if [ ! -f package-lock.json ]; then
+            echo "ERROR: package-lock.json not found."
+            exit 1
+          fi
 
-          echo "app_dir=$APP_DIR" >> "$GITHUB_OUTPUT"
-          echo "Detected project: $APP_DIR"
+          if [ ! -d android ]; then
+            echo "ERROR: Android folder not found."
+            exit 1
+          fi
 
+          echo "Project files verified successfully."
+
+      # 3. Configure Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: Productivity_Workshop/package-lock.json
 
-      - name: Setup Java JDK
+      # 4. Configure Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: "21"
+          cache: gradle
 
+      # 5. Configure Android SDK
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: 12266719
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: true
+          packages: |
+            platform-tools
+            platforms;android-36
+            build-tools;36.0.0
 
-      - name: Install Android SDK packages
-        run: |
-          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
-
-      - name: Install npm dependencies
-        working-directory: ${{ steps.locate.outputs.app_dir }}
+      # 6. Install Ionic project dependencies
+      - name: Install Dependencies
+        working-directory: Productivity_Workshop
         run: npm ci
 
-      - name: Build Ionic application
-        working-directory: ${{ steps.locate.outputs.app_dir }}
+      # 7. Build Angular application
+      - name: Build Ionic Application
+        working-directory: Productivity_Workshop
         run: npm run build
 
-      - name: Verify web build output
-        working-directory: ${{ steps.locate.outputs.app_dir }}
+      # 8. Verify web build output
+      - name: Verify Web Build
+        working-directory: Productivity_Workshop
         run: |
-          test -f www/index.html
+          if [ ! -f www/index.html ]; then
+            echo "ERROR: www/index.html not found."
+            exit 1
+          fi
 
-      - name: Sync Capacitor Android
-        working-directory: ${{ steps.locate.outputs.app_dir }}
+          echo "Web build completed successfully."
+
+      # 9. Synchronize Capacitor Android project
+      - name: Capacitor Android Sync
+        working-directory: Productivity_Workshop
         run: npx cap sync android
 
-      - name: Apply Android version
-        working-directory: ${{ steps.locate.outputs.app_dir }}
+      # 10. Set application version
+      - name: Update Application Version
+        working-directory: Productivity_Workshop
         shell: bash
         run: |
           set -e
 
+          echo "Application Version: $APP_VERSION"
+
           if [[ ! "$APP_VERSION" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]]; then
-            echo "ERROR: Invalid version. Use a format such as 1.0.1"
+            echo "ERROR: Invalid version format."
+            echo "Use a format such as 1.0.1"
             exit 1
           fi
 
+          VERSION_CODE=$GITHUB_RUN_NUMBER
+
           sed -i -E "s/versionName \"[^\"]+\"/versionName \"$APP_VERSION\"/" android/app/build.gradle
-          sed -i -E "s/versionCode [0-9]+/versionCode $GITHUB_RUN_NUMBER/" android/app/build.gradle
 
-          echo "Application version: $APP_VERSION"
-          echo "Android version code: $GITHUB_RUN_NUMBER"
+          sed -i -E "s/versionCode [0-9]+/versionCode $VERSION_CODE/" android/app/build.gradle
 
-      - name: Configure Android signing
-        working-directory: ${{ steps.locate.outputs.app_dir }}
+          echo "Updated versionName: $APP_VERSION"
+          echo "Updated versionCode: $VERSION_CODE"
+
+      # 11. Configure Android release signing
+      - name: Configure Android Signing
+        working-directory: Productivity_Workshop
         shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -112,47 +138,71 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          set -euo pipefail
+          set -e
 
-          test -n "$KEYSTORE_BASE64"
-          test -n "$KEYSTORE_PASSWORD"
-          test -n "$KEY_ALIAS"
-          test -n "$KEY_PASSWORD"
+          if [ -z "$KEYSTORE_BASE64" ] || \
+             [ -z "$KEYSTORE_PASSWORD" ] || \
+             [ -z "$KEY_ALIAS" ] || \
+             [ -z "$KEY_PASSWORD" ]; then
+            echo "ERROR: One or more Android signing secrets are missing."
+            exit 1
+          fi
 
-          echo "$KEYSTORE_BASE64" | base64 --decode \
-            > "$RUNNER_TEMP/eicher-release.jks"
+          KEYSTORE_PATH="$RUNNER_TEMP/eicher-release.jks"
 
-          test -s "$RUNNER_TEMP/eicher-release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+
+          if [ ! -s "$KEYSTORE_PATH" ]; then
+            echo "ERROR: Keystore file is empty."
+            exit 1
+          fi
 
           cat > android/local.properties <<EOF
           sdk.dir=$ANDROID_HOME
-          RELEASE_STORE_FILE=$RUNNER_TEMP/eicher-release.jks
+          RELEASE_STORE_FILE=$KEYSTORE_PATH
           RELEASE_STORE_PASSWORD=$KEYSTORE_PASSWORD
           RELEASE_KEY_ALIAS=$KEY_ALIAS
           RELEASE_KEY_PASSWORD=$KEY_PASSWORD
           EOF
 
-      - name: Build Debug and Release APKs
-        working-directory: ${{ steps.locate.outputs.app_dir }}/android
+          echo "Android signing configuration completed."
+
+      # 12. Build Debug and Release APKs
+      - name: Generate Android APKs
+        working-directory: Productivity_Workshop/android
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug assembleRelease
 
-      - name: Upload Debug APK
+      # 13. Verify APK files
+      - name: Verify Generated APKs
+        working-directory: Productivity_Workshop
+        run: |
+          set -e
+
+          DEBUG_APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          RELEASE_APK="android/app/build/outputs/apk/release/app-release.apk"
+
+          if [ ! -f "$DEBUG_APK" ]; then
+            echo "ERROR: Debug APK not found."
+            exit 1
+          fi
+
+          if [ ! -f "$RELEASE_APK" ]; then
+            echo "ERROR: Release APK not found."
+            exit 1
+          fi
+
+          echo "Both APK files generated successfully."
+          ls -lh "$DEBUG_APK" "$RELEASE_APK"
+
+      # 14. Upload APK files to GitHub Actions
+      - name: Upload APK Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Eicher-ProfiTech-Debug-APK
-          path: ${{ steps.locate.outputs.app_dir }}/android/app/build/outputs/apk/debug/*.apk
+          name: Eicher-ProfiTech-Android-APKs-${{ env.APP_VERSION }}
+          path: |
+            Productivity_Workshop/android/app/build/outputs/apk/debug/app-debug.apk
+            Productivity_Workshop/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
-
-      - name: Upload Release APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Eicher-ProfiTech-Release-APK
-          path: ${{ steps.locate.outputs.app_dir }}/android/app/build/outputs/apk/release/*.apk
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Build completed
-        run: echo "Eicher ProfiTech APK build completed successfully."
