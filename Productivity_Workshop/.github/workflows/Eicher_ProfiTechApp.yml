@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - main
-
   workflow_dispatch:
 
 permissions:
@@ -20,86 +19,73 @@ jobs:
       APP_DIR: Productivity_Workshop
 
     steps:
-
-      # STEP 1: Checkout GitHub repository
+      # 1. Checkout repository
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      # STEP 2: Locate and verify Ionic project
-      - name: Verify Ionic project files
+      # 2. Verify project directory
+      - name: Verify Ionic project
         shell: bash
         run: |
           set -e
 
-          echo "Repository contents:"
+          echo "Repository root:"
+          pwd
           ls -la
 
-          echo "Checking Ionic project files..."
-
-          APP_DIR="Productivity_Workshop"
+          echo "Looking for Ionic project..."
 
           if [ ! -f "$APP_DIR/package.json" ]; then
-            echo "ERROR: package.json not found in $APP_DIR."
-            echo "Searching for package.json:"
-            find . -maxdepth 5 -name package.json -print
+            echo "ERROR: Project not found at $APP_DIR"
+            echo "Searching repository for package.json:"
+            find . -maxdepth 6 -name package.json -print
             exit 1
           fi
 
-          if [ ! -f "$APP_DIR/package-lock.json" ]; then
-            echo "ERROR: package-lock.json not found."
-            exit 1
-          fi
+          test -f "$APP_DIR/package-lock.json"
+          test -d "$APP_DIR/android"
+          test -f "$APP_DIR/android/gradlew"
 
-          if [ ! -d "$APP_DIR/android" ]; then
-            echo "ERROR: Android folder not found."
-            exit 1
-          fi
+          echo "Ionic project verified successfully."
 
-          if [ ! -f "$APP_DIR/android/gradlew" ]; then
-            echo "ERROR: Gradle wrapper not found."
-            exit 1
-          fi
-
-          echo "Project structure verified successfully."
-
-      # STEP 3: Setup Node.js
+      # 3. Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      # STEP 4: Setup Java JDK
+      # 4. Setup Java
       - name: Setup Java JDK
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
-      # STEP 5: Setup Android SDK
+      # 5. Setup Android SDK
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      # STEP 6: Install Android SDK packages
+      # 6. Install Android SDK packages
       - name: Install Android SDK packages
         run: |
           sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
-      # STEP 7: Install npm dependencies
+      # 7. Install npm dependencies
       - name: Install npm dependencies
         working-directory: Productivity_Workshop
         run: npm ci
 
-      # STEP 8: Build Ionic application
+      # 8. Build Ionic application
       - name: Build Ionic application
         working-directory: Productivity_Workshop
         run: npm run build
 
-      # STEP 9: Synchronize Capacitor Android
+      # 9. Sync Capacitor
       - name: Sync Capacitor Android
         working-directory: Productivity_Workshop
         run: npx cap sync android
 
-      # STEP 10: Configure Android signing
+      # 10. Configure Android signing
       - name: Configure Android signing
         working-directory: Productivity_Workshop
         shell: bash
@@ -111,14 +97,15 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "Validating Android signing secrets..."
+          echo "Checking signing secrets..."
 
           test -n "$KEYSTORE_BASE64"
           test -n "$KEYSTORE_PASSWORD"
           test -n "$KEY_ALIAS"
           test -n "$KEY_PASSWORD"
 
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/eicher-release.jks"
+          echo "$KEYSTORE_BASE64" | base64 --decode \
+            > "$RUNNER_TEMP/eicher-release.jks"
 
           test -s "$RUNNER_TEMP/eicher-release.jks"
 
@@ -132,14 +119,14 @@ jobs:
 
           echo "Android signing configuration completed."
 
-      # STEP 11: Build Debug and Release APKs
+      # 11. Build Debug and Release APKs
       - name: Build Debug and Release APKs
         working-directory: Productivity_Workshop/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug assembleRelease
 
-      # STEP 12: Upload Debug APK
+      # 12. Upload Debug APK
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
@@ -148,7 +135,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      # STEP 13: Upload Release APK
+      # 13. Upload Release APK
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
@@ -157,6 +144,6 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      # STEP 14: Build completion
+      # 14. Build completion
       - name: Build completed
         run: echo "Eicher ProfiTech APK build completed successfully."
