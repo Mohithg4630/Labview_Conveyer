@@ -5,52 +5,96 @@ on:
   push:
     branches:
       - main
+
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  APP_DIR: Productivity_Workshop
 
 jobs:
   build:
+    name: Build Eicher ProfiTech Android APK
     runs-on: ubuntu-latest
 
     steps:
+      # STEP 1: Checkout source code
       - name: Checkout source code
         uses: actions/checkout@v4
 
+      # STEP 2: Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
-      - name: Setup Java
+      # STEP 3: Setup Java JDK
+      - name: Setup Java JDK
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
+      # STEP 4: Setup Android SDK
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
+      # STEP 5: Install Android SDK packages
       - name: Install Android SDK packages
         run: |
           sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
+      # STEP 6: Verify Ionic project structure
+      - name: Verify project files
+        shell: bash
+        run: |
+          set -e
+          echo "Checking Ionic project..."
+          test -f "$APP_DIR/package.json"
+          test -f "$APP_DIR/package-lock.json"
+          test -d "$APP_DIR/android"
+          test -f "$APP_DIR/android/gradlew"
+          echo "Project structure verified successfully."
+
+      # STEP 7: Install npm dependencies
       - name: Install npm dependencies
+        working-directory: Productivity_Workshop
         run: npm ci
 
+      # STEP 8: Build Ionic application
       - name: Build Ionic application
+        working-directory: Productivity_Workshop
         run: npm run build
 
+      # STEP 9: Synchronize Capacitor Android
       - name: Sync Capacitor Android
+        working-directory: Productivity_Workshop
         run: npx cap sync android
 
+      # STEP 10: Configure Android signing
       - name: Configure Android signing
+        working-directory: Productivity_Workshop
+        shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
+
+          echo "Checking signing configuration..."
+
+          test -n "$KEYSTORE_BASE64"
+          test -n "$KEYSTORE_PASSWORD"
+          test -n "$KEY_ALIAS"
+          test -n "$KEY_PASSWORD"
+
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/eicher-release.jks"
+
+          test -s "$RUNNER_TEMP/eicher-release.jks"
 
           cat > android/local.properties <<EOF
           sdk.dir=$ANDROID_HOME
@@ -60,20 +104,33 @@ jobs:
           RELEASE_KEY_PASSWORD=$KEY_PASSWORD
           EOF
 
+          echo "Android signing configuration completed."
+
+      # STEP 11: Build Debug and Release APKs
       - name: Build Debug and Release APKs
-        working-directory: android
+        working-directory: Productivity_Workshop/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug assembleRelease
 
+      # STEP 12: Upload Debug APK
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: Eicher-ProfiTech-Debug-APK
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: Productivity_Workshop/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
 
+      # STEP 13: Upload Release APK
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
           name: Eicher-ProfiTech-Release-APK
-          path: android/app/build/outputs/apk/release/*.apk
+          path: Productivity_Workshop/android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      # STEP 14: Build completion
+      - name: Build completed
+        run: echo "Eicher ProfiTech APK build completed successfully."
