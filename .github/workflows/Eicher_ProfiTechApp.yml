@@ -7,6 +7,12 @@ on:
       - main
 
   workflow_dispatch:
+    inputs:
+      app_version:
+        description: 'Enter application version (Example: 1.0.1)'
+        required: true
+        type: string
+        default: '1.0.1'
 
 permissions:
   contents: read
@@ -16,77 +22,89 @@ jobs:
     name: Build Eicher ProfiTech Android APK
     runs-on: ubuntu-latest
 
+    env:
+      APP_VERSION: ${{ inputs.app_version || '1.0.1' }}
+
     steps:
-      # STEP 1: Checkout source code
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      # STEP 2: Setup Node.js
+      - name: Locate Ionic project
+        id: locate
+        shell: bash
+        run: |
+          set -e
+
+          if [ -f "package.json" ]; then
+            APP_DIR="."
+          elif [ -f "Productivity_Workshop/package.json" ]; then
+            APP_DIR="Productivity_Workshop"
+          else
+            echo "ERROR: Ionic project not found."
+            find . -maxdepth 5 -name package.json -print
+            exit 1
+          fi
+
+          test -f "$APP_DIR/package-lock.json"
+          test -f "$APP_DIR/android/gradlew"
+
+          echo "app_dir=$APP_DIR" >> "$GITHUB_OUTPUT"
+          echo "Detected project: $APP_DIR"
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      # STEP 3: Verify project structure
-      - name: Verify project files
-        shell: bash
-        run: |
-          set -e
-
-          echo "Checking Ionic project files..."
-
-          if [ ! -f package.json ]; then
-            echo "ERROR: package.json not found in repository root."
-            exit 1
-          fi
-
-          if [ ! -f package-lock.json ]; then
-            echo "ERROR: package-lock.json not found in repository root."
-            exit 1
-          fi
-
-          if [ ! -d android ]; then
-            echo "ERROR: Android folder not found."
-            exit 1
-          fi
-
-          if [ ! -f android/gradlew ]; then
-            echo "ERROR: Gradle wrapper not found."
-            exit 1
-          fi
-
-          echo "Project structure verified successfully."
-
-      # STEP 4: Setup Java JDK
       - name: Setup Java JDK
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
-      # STEP 5: Setup Android SDK
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      # STEP 6: Install Android SDK packages
       - name: Install Android SDK packages
         run: |
           sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
-      # STEP 7: Install npm dependencies
       - name: Install npm dependencies
+        working-directory: ${{ steps.locate.outputs.app_dir }}
         run: npm ci
 
-      # STEP 8: Build Ionic application
       - name: Build Ionic application
+        working-directory: ${{ steps.locate.outputs.app_dir }}
         run: npm run build
 
-      # STEP 9: Synchronize Capacitor Android
+      - name: Verify web build output
+        working-directory: ${{ steps.locate.outputs.app_dir }}
+        run: |
+          test -f www/index.html
+
       - name: Sync Capacitor Android
+        working-directory: ${{ steps.locate.outputs.app_dir }}
         run: npx cap sync android
 
-      # STEP 10: Configure Android signing
+      - name: Apply Android version
+        working-directory: ${{ steps.locate.outputs.app_dir }}
+        shell: bash
+        run: |
+          set -e
+
+          if [[ ! "$APP_VERSION" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]]; then
+            echo "ERROR: Invalid version. Use a format such as 1.0.1"
+            exit 1
+          fi
+
+          sed -i -E "s/versionName \"[^\"]+\"/versionName \"$APP_VERSION\"/" android/app/build.gradle
+          sed -i -E "s/versionCode [0-9]+/versionCode $GITHUB_RUN_NUMBER/" android/app/build.gradle
+
+          echo "Application version: $APP_VERSION"
+          echo "Android version code: $GITHUB_RUN_NUMBER"
+
       - name: Configure Android signing
+        working-directory: ${{ steps.locate.outputs.app_dir }}
         shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -96,14 +114,13 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "Checking signing secrets..."
-
           test -n "$KEYSTORE_BASE64"
           test -n "$KEYSTORE_PASSWORD"
           test -n "$KEY_ALIAS"
           test -n "$KEY_PASSWORD"
 
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/eicher-release.jks"
+          echo "$KEYSTORE_BASE64" | base64 --decode \
+            > "$RUNNER_TEMP/eicher-release.jks"
 
           test -s "$RUNNER_TEMP/eicher-release.jks"
 
@@ -115,33 +132,27 @@ jobs:
           RELEASE_KEY_PASSWORD=$KEY_PASSWORD
           EOF
 
-          echo "Android signing configuration completed."
-
-      # STEP 11: Build Debug and Release APKs
       - name: Build Debug and Release APKs
-        working-directory: android
+        working-directory: ${{ steps.locate.outputs.app_dir }}/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug assembleRelease
+          ./gradlew --no-daemon assembleDebug assembleRelease
 
-      # STEP 12: Upload Debug APK
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: Eicher-ProfiTech-Debug-APK
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: ${{ steps.locate.outputs.app_dir }}/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
 
-      # STEP 13: Upload Release APK
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
           name: Eicher-ProfiTech-Release-APK
-          path: android/app/build/outputs/apk/release/*.apk
+          path: ${{ steps.locate.outputs.app_dir }}/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14
 
-      # STEP 14: Build completion
       - name: Build completed
         run: echo "Eicher ProfiTech APK build completed successfully."
