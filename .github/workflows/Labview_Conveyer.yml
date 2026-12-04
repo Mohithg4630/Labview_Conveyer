@@ -18,7 +18,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: Productivity_Workshop
+        working-directory: Labview_Conveyer
 
     steps:
       # STEP 1: Checkout source code
@@ -106,7 +106,7 @@ jobs:
 
       # STEP 10: Build Debug and Release APKs
       - name: Build Debug and Release APKs
-        working-directory: Productivity_Workshop/android
+        working-directory: Labview_Conveyer/android
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug assembleRelease
@@ -116,7 +116,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Eicher-ProfiTech-Debug-APK
-          path: Productivity_Workshop/android/app/build/outputs/apk/debug/*.apk
+          path: Labview_Conveyer/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
 
@@ -125,7 +125,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Eicher-ProfiTech-Release-APK
-          path: Productivity_Workshop/android/app/build/outputs/apk/release/*.apk
+          path: Labview_Conveyer/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14
 
