@@ -1,5 +1,5 @@
 
-name: Eicher ProfiTech Android APK Build
+name: Labview Android APK Build
 
 on:
   push:
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build:
-    name: Build Eicher ProfiTech Android APK
+    name: Build Labview Android APK
     runs-on: ubuntu-latest
 
     defaults:
@@ -90,13 +90,13 @@ jobs:
           test -n "$KEY_ALIAS"
           test -n "$KEY_PASSWORD"
 
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/eicher-release.jks"
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/labview-release.jks"
 
-          test -s "$RUNNER_TEMP/eicher-release.jks"
+          test -s "$RUNNER_TEMP/labview-release.jks"
 
           cat > android/local.properties <<EOF
           sdk.dir=$ANDROID_HOME
-          RELEASE_STORE_FILE=$RUNNER_TEMP/eicher-release.jks
+          RELEASE_STORE_FILE=$RUNNER_TEMP/labview-release.jks
           RELEASE_STORE_PASSWORD=$KEYSTORE_PASSWORD
           RELEASE_KEY_ALIAS=$KEY_ALIAS
           RELEASE_KEY_PASSWORD=$KEY_PASSWORD
@@ -115,7 +115,7 @@ jobs:
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: Eicher-ProfiTech-Debug-APK
+          name: Labview-Debug-APK
           path: Labview_Conveyer/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
@@ -124,11 +124,11 @@ jobs:
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Eicher-ProfiTech-Release-APK
+          name: Labview-Release-APK
           path: Labview_Conveyer/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14
 
       # STEP 13: Build completion
       - name: Build completed
-        run: echo "Eicher ProfiTech APK build completed successfully."
+        run: echo "Labview APK build completed successfully."
